@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles.css" />
@@ -50,27 +50,27 @@
         <!-- 1. Slim Compact Header -->
         <header class="home-header">
           <div class="brand-badge">
-            <span class="brand-icon" aria-hidden="true">📷</span>
+            <span class="brand-icon" data-ico="camera" data-ico-cls="ui-ico-lg" aria-hidden="true"></span>
             <h1 class="game-title">مغامرة الكاميرا الذكية</h1>
           </div>
 
           <div class="header-right">
             <div class="coins-pill compact-pill" aria-label="عملات النجوم">
-              <span aria-hidden="true">🪙</span>
+              <span data-ico="coin" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
               <span id="total-coins-count" dir="ltr">0</span>
             </div>
             <div class="stars-pill compact-pill" aria-label="مجموع النجوم">
-              <span aria-hidden="true">⭐</span>
+              <span data-ico="star" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
               <span id="total-stars-count" dir="ltr">0</span>
             </div>
             <button id="open-parent-btn" class="hdr-icon-btn" type="button" aria-label="تقرير ولي الأمر" title="للأهل">
-              👨‍👩‍👧
+              <span data-ico="parent" aria-hidden="true"></span>
             </button>
             <button id="home-music-btn" class="hdr-icon-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
-              🎵
+              <span data-ico="musicOn" aria-hidden="true"></span>
             </button>
             <button id="home-mute-btn" class="hdr-icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
-              🔊
+              <span data-ico="soundOn" aria-hidden="true"></span>
             </button>
           </div>
         </header>
@@ -94,15 +94,15 @@
 
           <!-- ONE HUGE Primary Start CTA -->
           <button id="hero-quick-play-btn" class="hero-play-btn" type="button">
-            <span>▶ ابدأ اللعب الآن!</span>
-            <small id="hero-quick-play-sub">هتبدأ بـ: 🎈 مغامرة الأرقام</small>
+            <span class="cta-main-row"><span data-ico="play" data-ico-cls="ui-ico-md" aria-hidden="true"></span> ابدأ اللعب الآن!</span>
+            <small id="hero-quick-play-sub">هتبدأ بـ: مغامرة الأرقام</small>
           </button>
         </div>
 
         <!-- 3. Two Big Feature Mode Tiles -->
         <div class="home-modes-row">
           <button id="open-duel-btn" class="mode-tile tile-duel" type="button">
-            <span class="mode-tile-icon" aria-hidden="true">⚔️</span>
+            <span class="mode-tile-icon" data-ico="swords" data-ico-cls="tile-ico" aria-hidden="true"></span>
             <div class="mode-tile-text">
               <strong>تحدي لاعبين</strong>
               <span>أخ وأخته أو موبايلين</span>
@@ -110,7 +110,7 @@
           </button>
 
           <button id="open-flashcard-scanner-btn" class="mode-tile tile-cards" type="button">
-            <span class="mode-tile-icon" aria-hidden="true">🃏</span>
+            <span class="mode-tile-icon" data-ico="cards" data-ico-cls="tile-ico" aria-hidden="true"></span>
             <div class="mode-tile-text">
               <strong>الكروت السحرية</strong>
               <span>مجسمات 3D بالورق</span>
@@ -121,10 +121,12 @@
         <!-- 4. Shop & Print Cards Bar -->
         <div class="home-utility-bar">
           <button id="open-shop-btn" class="util-btn qb-gold" type="button">
-            🛍️ متجر النجوم
+            <span data-ico="shop" aria-hidden="true"></span>
+            <span>متجر النجوم</span>
           </button>
           <button id="open-print-cards-btn" class="util-btn qb-teal" type="button">
-            🖨️ طباعة الكروت (A4)
+            <span data-ico="printer" aria-hidden="true"></span>
+            <span>طباعة الكروت (A4)</span>
           </button>
         </div>
 
@@ -187,10 +189,12 @@
           <span class="bottom-mode-label">إعدادات العرض:</span>
           <div class="mode-toggle" role="group" aria-label="اختيار وضع الكاميرا">
             <button id="mode-ar-btn" class="mode-btn active" type="button" aria-pressed="true">
-              <span>📷 كاميرا AR</span>
+              <span data-ico="camera" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>كاميرا AR</span>
             </button>
             <button id="mode-demo-btn" class="mode-btn" type="button" aria-pressed="false">
-              <span>🖥️ بدون كاميرا</span>
+              <span data-ico="screen" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>بدون كاميرا</span>
             </button>
           </div>
         </div>
@@ -204,40 +208,40 @@
       <section id="hud-screen" class="screen" aria-live="polite">
         <div class="hud-top-bar">
           <button id="hud-home-btn" class="hud-btn" type="button" aria-label="القائمة الرئيسية">
-            🏠
+            <span data-ico="home" aria-hidden="true"></span>
           </button>
 
           <div class="hud-center-pills">
             <div class="hud-progress-pill" aria-label="تقدم المرحلة">
-              <span>⭐</span>
+              <span data-ico="star" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
               <span id="hud-progress-text" dir="ltr">0 / 5</span>
             </div>
             <div id="hud-combo-badge" class="hud-combo-badge hidden" aria-label="سلسلة الإجابات الصحيحة" dir="ltr">
-              🔥 ×2
+              ×2
             </div>
             <div id="hud-timer-pill" class="hud-timer-pill hidden" aria-label="الوقت المتبقي" dir="ltr">
-              ⏱️ 20
+              20
             </div>
           </div>
 
           <div class="hud-actions">
             <button id="hud-hand-btn" class="hud-btn" type="button" aria-label="تشغيل تتبع اليد بالكاميرا" title="تتبع اليد">
-              🖐️
+              <span data-ico="hand" aria-hidden="true"></span>
             </button>
             <button id="hud-flip-btn" class="hud-btn" type="button" aria-label="تبديل الكاميرا" title="قلب الكاميرا">
-              🔄
+              <span data-ico="flip" aria-hidden="true"></span>
             </button>
             <button id="hud-recenter-btn" class="hud-btn" type="button" aria-label="توسيط الأهداف أمامك">
-              🎯
+              <span data-ico="target" aria-hidden="true"></span>
             </button>
             <button id="hud-camera-btn" class="hud-btn" type="button" aria-label="تشغيل أو إيقاف الكاميرا">
-              📷
+              <span data-ico="camera" aria-hidden="true"></span>
             </button>
             <button id="hud-music-btn" class="hud-btn" type="button" aria-label="الموسيقى">
-              🎵
+              <span data-ico="musicOn" aria-hidden="true"></span>
             </button>
             <button id="hud-mute-btn" class="hud-btn" type="button" aria-label="كتم أو تشغيل الصوت">
-              🔊
+              <span data-ico="soundOn" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -251,7 +255,7 @@
               <span id="question-step-badge" class="step-chip">سؤال 1 من 5</span>
             </div>
             <button id="listen-btn" class="listen-btn" type="button" aria-label="اسمع السؤال تاني">
-              <span aria-hidden="true">🔊</span>
+              <span data-ico="soundOn" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
               <span>اسمع</span>
             </button>
           </div>
@@ -288,17 +292,19 @@
       <section id="flashcard-screen" class="screen">
         <div class="hud-top-bar">
           <button id="fc-home-btn" class="hud-btn" type="button" aria-label="رجوع">
-            🏠
+            <span data-ico="home" aria-hidden="true"></span>
           </button>
           <div class="hud-progress-pill fc-title-pill">
-            🃏 الكروت السحرية
+            <span data-ico="cards" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+            <span>الكروت السحرية</span>
           </div>
           <div class="hud-actions">
             <button id="fc-print-btn" class="hud-btn" type="button" aria-label="طباعة الكروت">
-              🖨️
+              <span data-ico="printer" aria-hidden="true"></span>
             </button>
             <button id="fc-demo-cycle-btn" class="hud-btn fc-demo-btn" type="button">
-              ✨ جرّب كارت
+              <span data-ico="sparkle" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>جرّب كارت</span>
             </button>
           </div>
         </div>

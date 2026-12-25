@@ -4,6 +4,7 @@ import { createDuelRoom, joinDuelRoom } from './peerSync.js';
 import { unlockAudio, playClick, playBlaster, playCorrect, playCombo, playWrong, playVictory, playCoin } from '../audio/sfx.js';
 import { speakArabic, stopSpeech } from '../audio/voice.js';
 import { addCoins } from '../state/store.js';
+import { renderShieldsSvg } from '../ui/icons.js';
 
 const MAX_SHIELDS = 5;
 const TOTAL_ROUNDS = 10;
@@ -15,8 +16,7 @@ const POWER_UPS = [
 ];
 
 function renderShields(n) {
-  const safe = Math.max(0, Math.min(MAX_SHIELDS, n));
-  return '🛡️'.repeat(safe) + '♡'.repeat(MAX_SHIELDS - safe);
+  return renderShieldsSvg(n, MAX_SHIELDS, 'shield-svg');
 }
 
 /**
@@ -424,7 +424,7 @@ export function createDuelArena(screenEl, { onExit, onStartArDuel, onSpawnArTarg
       const flash = screenEl.querySelector(`#hit-flash-p${rivalId}`);
       flash?.classList.add('active');
       const rivalShieldEl = screenEl.querySelector(`#shields-p${rivalId}`);
-      if (rivalShieldEl) rivalShieldEl.textContent = renderShields(rival.shields);
+      if (rivalShieldEl) rivalShieldEl.innerHTML = renderShields(rival.shields);
 
       playBlaster();
       playCorrect();

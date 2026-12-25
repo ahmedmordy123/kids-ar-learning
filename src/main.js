@@ -34,6 +34,7 @@ import { createShopModal } from './ui/shopModal.js';
 import { createFlashcardsModal } from './ui/flashcardsModal.js';
 import { createParentModal } from './ui/parentModal.js';
 import { createDuelArena } from './duel/duelArena.js';
+import { iconSvg, hydrateIcons, stageIconSvg, renderStarsSvg } from './ui/icons.js';
 
 const DOM = {
   cameraVideo: document.getElementById('ar-camera'),
@@ -257,10 +258,10 @@ function showScreen(screenName) {
 function syncAudioButtons() {
   const muted = isMuted();
   const musicOn = isBgmEnabled();
-  DOM.homeMuteBtn.textContent = muted ? '🔇' : '🔊';
-  DOM.hudMuteBtn.textContent = muted ? '🔇' : '🔊';
-  DOM.homeMusicBtn.textContent = musicOn ? '🎵' : '🔕';
-  DOM.hudMusicBtn.textContent = musicOn ? '🎵' : '🔕';
+  DOM.homeMuteBtn.innerHTML = iconSvg(muted ? 'soundOff' : 'soundOn');
+  DOM.hudMuteBtn.innerHTML = iconSvg(muted ? 'soundOff' : 'soundOn');
+  DOM.homeMusicBtn.innerHTML = iconSvg(musicOn ? 'musicOn' : 'musicOff');
+  DOM.hudMusicBtn.innerHTML = iconSvg(musicOn ? 'musicOn' : 'musicOff');
   DOM.homeMusicBtn.classList.toggle('off', !musicOn);
   DOM.hudMusicBtn.classList.toggle('off', !musicOn);
   DOM.homeMuteBtn.classList.toggle('off', muted);
@@ -273,7 +274,7 @@ function syncModeButtons() {
   DOM.modeArBtn.setAttribute('aria-pressed', String(state.useCameraMode));
   DOM.modeDemoBtn.classList.toggle('active', !state.useCameraMode);
   DOM.modeDemoBtn.setAttribute('aria-pressed', String(!state.useCameraMode));
-  DOM.hudCameraBtn.textContent = state.useCameraMode ? '📷' : '🖥️';
+  DOM.hudCameraBtn.innerHTML = iconSvg(state.useCameraMode ? 'camera' : 'screen');
   DOM.hudHandBtn.classList.toggle('active-toggle', state.handModeOn);
 }
 
@@ -303,7 +304,7 @@ function showToast(message, kind = 'success', durationMs = 1350) {
 }
 
 function renderStarsString(stars) {
-  return '⭐'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars));
+  return renderStarsSvg(stars, 3, 'star-svg');
 }
 
 function getRecommendedStage(grade) {
@@ -315,10 +316,10 @@ function renderHome() {
   const recommended = getRecommendedStage(grade);
   syncHeaderStats();
   syncMascotHats();
-  homeMascot.setMood('happy', 'أهلًا يا بطل! اختار صفك واضغط ابدأ 🌟');
+  homeMascot.setMood('happy', 'أهلًا يا بطل! اختار صفك واضغط ابدأ');
   DOM.activeGradeTitle.textContent = `أو اختار مرحلة من ${grade.shortTitleAr || grade.titleAr}`;
   if (DOM.heroQuickPlaySub && recommended) {
-    DOM.heroQuickPlaySub.textContent = `هتبدأ بـ: ${recommended.icon} ${recommended.titleAr}`;
+    DOM.heroQuickPlaySub.textContent = `هتبدأ بـ: ${recommended.titleAr}`;
   }
 
   DOM.gradeTabs.innerHTML = '';
@@ -348,11 +349,11 @@ function renderHome() {
     card.style.setProperty('--card-shadow', stage.shadowColor || 'rgba(0,0,0,0.18)');
     card.innerHTML = `
       <span class="stage-step-num">${idx + 1}</span>
-      <div class="stage-icon-bubble" aria-hidden="true">${stage.icon}</div>
+      <div class="stage-icon-bubble" aria-hidden="true">${stageIconSvg(stage.id)}</div>
       <div class="stage-title">${stage.titleAr}</div>
       <div class="stage-subtitle">${stage.subtitleAr}</div>
-      <div class="stage-stars" aria-label="النجوم ${earned} من 3">${renderStarsString(earned)}</div>
-      <div class="stage-play-pill">ابدأ اللعب ▶</div>
+      <div class="stage-stars" aria-label="النجوم ${earned} من 3">${renderStarsSvg(earned, 3, 'star-svg')}</div>
+      <div class="stage-play-pill">ابدأ</div>
     `;
     card.addEventListener('click', () => startStage(stage));
     DOM.stagesGrid.appendChild(card);
@@ -707,8 +708,8 @@ function openVictoryScreen() {
   const stars = state.mistakes <= 1 ? 3 : state.mistakes <= 3 ? 2 : 1;
   const { winBonus } = recordStageCompletion(state.activeStage.id, stars);
 
-  DOM.victoryStageName.textContent = `${state.activeStage.icon} ${state.activeStage.titleAr}`;
-  DOM.victoryStars.textContent = renderStarsString(stars);
+  DOM.victoryStageName.textContent = state.activeStage.titleAr;
+  DOM.victoryStars.innerHTML = renderStarsSvg(stars, 3, 'star-svg-lg');
   DOM.victoryCoinsBadge.innerHTML = `<bdi dir="ltr">+${winBonus} 🪙</bdi> مكافأة الفوز!`;
   DOM.victorySummary.textContent = `حلّيت ${state.score} من ${state.questions.length} صح • أخطاء: ${state.mistakes}`;
 
@@ -1052,6 +1053,7 @@ window.addEventListener('beforeunload', () => {
 });
 
 // Boot
+hydrateIcons(document);
 const savedSettings = getState().settings;
 setMuted(Boolean(savedSettings.muted));
 setBgmEnabled(Boolean(savedSettings.musicOn));

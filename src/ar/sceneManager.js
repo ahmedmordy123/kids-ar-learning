@@ -20,7 +20,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function createBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border = '#ffd43b', width = 512, height = 256, fontSize = 112 } = {}) {
+function createBadgeTexture(text, { bg = '#fffdf5', fg = '#26213d', border = '#ffd23f', width = 512, height = 256, fontSize = 112 } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -31,7 +31,11 @@ function createBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border = '#f
   drawRoundedRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 54);
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.lineWidth = 18;
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = '#26213d';
+  ctx.stroke();
+  drawRoundedRect(ctx, pad + 14, pad + 14, width - (pad + 14) * 2, height - (pad + 14) * 2, 42);
+  ctx.lineWidth = 10;
   ctx.strokeStyle = border;
   ctx.stroke();
 
@@ -40,13 +44,13 @@ function createBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border = '#f
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `900 ${fontSize}px "Cairo", "Segoe UI", Tahoma, sans-serif`;
+  ctx.font = `800 ${fontSize}px "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif`;
 
-  const maxTextW = width - 92;
+  const maxTextW = width - 96;
   const measured = ctx.measureText(str).width;
   if (measured > maxTextW) {
     const scaled = Math.max(40, Math.floor((fontSize * maxTextW) / measured));
-    ctx.font = `900 ${scaled}px "Cairo", "Segoe UI", Tahoma, sans-serif`;
+    ctx.font = `800 ${scaled}px "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif`;
   }
   ctx.fillText(str, width / 2, height / 2 + 4);
 
@@ -56,7 +60,7 @@ function createBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border = '#f
   return texture;
 }
 
-function createCircleBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border = '#22b8cf' } = {}) {
+function createCircleBadgeTexture(text, { bg = '#fffdf5', fg = '#26213d', border = '#2ec4b6' } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -66,7 +70,12 @@ function createCircleBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border
   ctx.arc(256, 256, 212, 0, Math.PI * 2);
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.lineWidth = 26;
+  ctx.lineWidth = 28;
+  ctx.strokeStyle = '#26213d';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(256, 256, 192, 0, Math.PI * 2);
+  ctx.lineWidth = 14;
   ctx.strokeStyle = border;
   ctx.stroke();
 
@@ -77,11 +86,11 @@ function createCircleBadgeTexture(text, { bg = '#ffffff', fg = '#1e293b', border
   const str = String(text);
   ctx.direction = /[\u0600-\u06FF]/.test(str) ? 'rtl' : 'ltr';
   let fontSize = str.length >= 6 ? 72 : str.length >= 4 ? 102 : str.length >= 2 ? 168 : 230;
-  ctx.font = `900 ${fontSize}px "Cairo", "Segoe UI", Tahoma, sans-serif`;
+  ctx.font = `800 ${fontSize}px "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif`;
   const measured = ctx.measureText(str).width;
-  if (measured > 360) {
-    fontSize = Math.max(48, Math.floor((fontSize * 360) / measured));
-    ctx.font = `900 ${fontSize}px "Cairo", "Segoe UI", Tahoma, sans-serif`;
+  if (measured > 350) {
+    fontSize = Math.max(48, Math.floor((fontSize * 350) / measured));
+    ctx.font = `800 ${fontSize}px "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif`;
   }
   ctx.fillText(str, 256, 266);
 
