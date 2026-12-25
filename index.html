@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#22B8CF" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/img/app-icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>مغامرة الكاميرا الذكية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-C7yZhSqK.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-oQHiuQTf.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-kpV_VFwv.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Live Camera Backdrop -->
+      <video id="ar-camera" autoplay muted playsinline webkit-playsinline></video>
+
+      <!-- Illustrated Sky Backdrop Fallback -->
+      <div id="demo-backdrop" aria-hidden="true">
+        <img id="demo-backdrop-img" class="demo-backdrop-img" src="./assets/img/bg-demo.jpg" alt="" />
+      </div>
+
+      <!-- Transparent 3D WebGL Layer -->
+      <div id="three-container" role="application" aria-label="ساحة اللعب ثلاثية الأبعاد"></div>
+
+      <!-- Magic Hand Wand Cursor -->
+      <div id="hand-cursor" class="hand-cursor hidden" aria-hidden="true">
+        <svg viewBox="0 0 64 64" class="hand-ring-svg">
+          <circle cx="32" cy="32" r="25" class="hand-ring-bg" />
+          <circle cx="32" cy="32" r="25" class="hand-ring-fill" id="hand-ring-fill" />
+        </svg>
+        <span class="hand-wand-dot">✨</span>
+      </div>
+
+      <!-- HOME SCREEN -->
+      <section id="home-screen" class="screen active">
+        <!-- 1. Slim Compact Header -->
+        <header class="home-header">
+          <div class="brand-badge">
+            <img src="./assets/img/app-icon-192.png" class="brand-app-icon" alt="مغامرة الكاميرا الذكية" />
+            <h1 class="game-title">مغامرة الكاميرا الذكية</h1>
+          </div>
+
+          <div class="header-right">
+            <div class="coins-pill compact-pill" aria-label="عملات النجوم">
+              <span data-ico="coin" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span id="total-coins-count" dir="ltr">0</span>
+            </div>
+            <div class="stars-pill compact-pill" aria-label="مجموع النجوم">
+              <span data-ico="star" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span id="total-stars-count" dir="ltr">0</span>
+            </div>
+            <button id="open-parent-btn" class="hdr-icon-btn" type="button" aria-label="تقرير ولي الأمر" title="للأهل">
+              <span data-ico="parent" aria-hidden="true"></span>
+            </button>
+            <button id="home-music-btn" class="hdr-icon-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+              <span data-ico="musicOn" aria-hidden="true"></span>
+            </button>
+            <button id="home-mute-btn" class="hdr-icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+              <span data-ico="soundOn" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. Hero First-Time Start Card (Main Above-the-Fold Focus) -->
+        <div class="hero-start-card">
+          <div class="hero-top-row">
+            <div id="home-mascot" class="home-mascot-box"></div>
+          </div>
+
+          <div class="quick-steps-strip" aria-label="طريقة اللعب">
+            <span class="qstep"><b>1</b> اختار صفك</span>
+            <span class="qstep-arrow" aria-hidden="true">←</span>
+            <span class="qstep"><b>2</b> اضغط ابدأ</span>
+            <span class="qstep-arrow" aria-hidden="true">←</span>
+            <span class="qstep"><b>3</b> المس الصح</span>
+          </div>
+
+          <!-- Grade Tabs inside Hero -->
+          <div id="grade-tabs" class="grade-tabs" role="tablist" aria-label="اختيار الصف الدراسي"></div>
+
+          <!-- ONE HUGE Primary Start CTA -->
+          <button id="hero-quick-play-btn" class="hero-play-btn" type="button">
+            <span class="cta-main-row"><span data-ico="play" data-ico-cls="ui-ico-md" aria-hidden="true"></span> ابدأ اللعب الآن!</span>
+            <small id="hero-quick-play-sub">هتبدأ بـ: مغامرة الأرقام</small>
+          </button>
+        </div>
+
+        <!-- 3. Two Big Feature Mode Tiles -->
+        <div class="home-modes-row">
+          <button id="open-duel-btn" class="mode-tile tile-duel" type="button">
+            <span class="mode-tile-icon" data-ico="swords" data-ico-cls="tile-ico" aria-hidden="true"></span>
+            <div class="mode-tile-text">
+              <strong>تحدي لاعبين</strong>
+              <span>أخ وأخته أو موبايلين</span>
+            </div>
+          </button>
+
+          <button id="open-flashcard-scanner-btn" class="mode-tile tile-cards" type="button">
+            <span class="mode-tile-icon" data-ico="cards" data-ico-cls="tile-ico" aria-hidden="true"></span>
+            <div class="mode-tile-text">
+              <strong>الكروت السحرية</strong>
+              <span>مجسمات 3D بالورق</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 4. Shop & Print Cards Bar -->
+        <div class="home-utility-bar">
+          <button id="open-shop-btn" class="util-btn qb-gold" type="button">
+            <span data-ico="shop" aria-hidden="true"></span>
+            <span>متجر النجوم</span>
+          </button>
+          <button id="open-print-cards-btn" class="util-btn qb-teal" type="button">
+            <span data-ico="printer" aria-hidden="true"></span>
+            <span>طباعة الكروت (A4)</span>
+          </button>
+        </div>
+
+        <!-- 5. Compact 2-Column Stages Grid -->
+        <div class="stages-heading-row">
+          <h2 id="active-grade-title" class="section-title">أو اختار مرحلة بنفسك</h2>
+          <span class="hint-chip">مراحل مفتوحة</span>
+        </div>
+
+        <div id="stages-grid" class="stages-grid adventure-path"></div>
+
+        <!-- 6. Amr & Malika Lessons Social Card -->
+        <section id="lessons-social-card" class="lessons-social-card" aria-label="دروس عمرو ومليكة">
+          <div class="lessons-social-head">
+            <span class="lessons-social-emoji" aria-hidden="true">🎬</span>
+            <div>
+              <h2>تابع دروس عمرو ومليكة</h2>
+              <p>فيديوهات ودروس تعليمية ممتعة للأطفال:</p>
+            </div>
+          </div>
+          <div class="social-links-grid">
+            <a
+              class="social-btn social-fb"
+              href="https://www.facebook.com/amr.and.malika"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" class="social-icon" aria-hidden="true">
+                <path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/>
+              </svg>
+              <span>فيسبوك</span>
+            </a>
+            <a
+              class="social-btn social-yt"
+              href="https://www.youtube.com/@%D8%B9%D9%85%D8%B1%D9%88%D9%88%D9%85%D9%84%D9%8A%D9%83%D8%A9"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" class="social-icon" aria-hidden="true">
+                <path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.54 3.5 12 3.5 12 3.5s-7.54 0-9.4.58A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.86.58 9.4.58 9.4.58s7.54 0 9.4-.58a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/>
+              </svg>
+              <span>يوتيوب</span>
+            </a>
+            <a
+              class="social-btn social-tt"
+              href="https://www.tiktok.com/@amr_malika"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" class="social-icon" aria-hidden="true">
+                <path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.31 0 .62.05.91.14V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.86 4.43c1.21-1.21 1.88-2.85 1.88-4.56V8.81a8.26 8.26 0 0 0 4.85 1.56V6.93c-.34 0-.68-.08-1-.24z"/>
+              </svg>
+              <span>تيك توك</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 7. Unobtrusive Bottom Display Mode Bar -->
+        <div class="home-controls bottom-mode-bar">
+          <span class="bottom-mode-label">إعدادات العرض:</span>
+          <div class="mode-toggle" role="group" aria-label="اختيار وضع الكاميرا">
+            <button id="mode-ar-btn" class="mode-btn active" type="button" aria-pressed="true">
+              <span data-ico="camera" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>كاميرا AR</span>
+            </button>
+            <button id="mode-demo-btn" class="mode-btn" type="button" aria-pressed="false">
+              <span data-ico="screen" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>بدون كاميرا</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="home-footer">
+          <p>مغامرة الكاميرا الذكية • لعبة تعليمية مجانية للصف الأول والثاني والثالث الابتدائي</p>
+        </footer>
+      </section>
+
+      <!-- GAMEPLAY HUD -->
+      <section id="hud-screen" class="screen" aria-live="polite">
+        <div class="hud-top-bar">
+          <button id="hud-home-btn" class="hud-btn" type="button" aria-label="القائمة الرئيسية">
+            <span data-ico="home" aria-hidden="true"></span>
+          </button>
+
+          <div class="hud-center-pills">
+            <div class="hud-progress-pill" aria-label="تقدم المرحلة">
+              <span data-ico="star" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span id="hud-progress-text" dir="ltr">0 / 5</span>
+            </div>
+            <div id="hud-combo-badge" class="hud-combo-badge hidden" aria-label="سلسلة الإجابات الصحيحة" dir="ltr">
+              ×2
+            </div>
+            <div id="hud-timer-pill" class="hud-timer-pill hidden" aria-label="الوقت المتبقي" dir="ltr">
+              20
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="hud-hand-btn" class="hud-btn" type="button" aria-label="تشغيل تتبع اليد بالكاميرا" title="تتبع اليد">
+              <span data-ico="hand" aria-hidden="true"></span>
+            </button>
+            <button id="hud-flip-btn" class="hud-btn" type="button" aria-label="تبديل الكاميرا" title="قلب الكاميرا">
+              <span data-ico="flip" aria-hidden="true"></span>
+            </button>
+            <button id="hud-recenter-btn" class="hud-btn" type="button" aria-label="توسيط الأهداف أمامك">
+              <span data-ico="target" aria-hidden="true"></span>
+            </button>
+            <button id="hud-camera-btn" class="hud-btn" type="button" aria-label="تشغيل أو إيقاف الكاميرا">
+              <span data-ico="camera" aria-hidden="true"></span>
+            </button>
+            <button id="hud-music-btn" class="hud-btn" type="button" aria-label="الموسيقى">
+              <span data-ico="musicOn" aria-hidden="true"></span>
+            </button>
+            <button id="hud-mute-btn" class="hud-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+              <span data-ico="soundOn" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="camera-notice" class="camera-notice hidden" role="status"></div>
+
+        <div id="question-banner" class="question-banner">
+          <div class="question-meta">
+            <div class="question-chips">
+              <span id="question-stage-badge" class="stage-chip">مغامرة الأرقام</span>
+              <span id="question-step-badge" class="step-chip">سؤال 1 من 5</span>
+            </div>
+            <button id="listen-btn" class="listen-btn" type="button" aria-label="اسمع السؤال تاني">
+              <span data-ico="soundOn" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>اسمع</span>
+            </button>
+          </div>
+          <div id="boss-finale-strip" class="boss-finale-strip hidden">
+            <img src="./assets/img/boss-monster.png" class="boss-mini-img" alt="وحش الأرقام" />
+            <span>🔥 سؤال الوحش الأخير! اضربه بالإجابة الصح!</span>
+          </div>
+          <div id="question-visual" class="question-visual" aria-hidden="true"></div>
+          <p id="question-prompt" class="question-prompt"></p>
+          <div id="visual-hint-box" class="visual-hint-box hidden"></div>
+        </div>
+
+        <!-- Center AR Aim Reticle -->
+        <div id="reticle" aria-hidden="true">
+          <span class="reticle-dot"></span>
+        </div>
+
+        <!-- Off-screen Directional Guides -->
+        <button id="guide-left" class="guide-pill guide-left hidden" type="button" aria-label="حرّك الكاميرا ناحية اليسار">
+          ⬅️ لف شمال
+        </button>
+        <button id="guide-right" class="guide-pill guide-right hidden" type="button" aria-label="حرّك الكاميرا ناحية اليمين">
+          لف يمين ➡️
+        </button>
+
+        <!-- Bottom Feedback Toast -->
+        <div id="feedback-toast" class="feedback-toast hidden" role="status"></div>
+
+        <!-- Compact HUD Mascot -->
+        <div id="hud-mascot" class="hud-mascot-box"></div>
+
+        <div class="hud-bottom-tip">
+          لف بالموبايل أو اسحب الشاشة • المس الإجابة الصح 🎯
+        </div>
+      </section>
+
+      <!-- MAGIC FLASHCARDS AR SCANNER SCREEN -->
+      <section id="flashcard-screen" class="screen">
+        <div class="hud-top-bar">
+          <button id="fc-home-btn" class="hud-btn" type="button" aria-label="رجوع">
+            <span data-ico="home" aria-hidden="true"></span>
+          </button>
+          <div class="hud-progress-pill fc-title-pill">
+            <span data-ico="cards" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+            <span>الكروت السحرية</span>
+          </div>
+          <div class="hud-actions">
+            <button id="fc-print-btn" class="hud-btn" type="button" aria-label="طباعة الكروت">
+              <span data-ico="printer" aria-hidden="true"></span>
+            </button>
+            <button id="fc-demo-cycle-btn" class="hud-btn fc-demo-btn" type="button">
+              <span data-ico="sparkle" data-ico-cls="ui-ico-sm" aria-hidden="true"></span>
+              <span>جرّب كارت</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="fc-status-pill" class="camera-notice">
+          وجّه الكاميرا على كارت مطبوع أو اضغط «✨ جرّب كارت»!
+        </div>
+
+        <div id="fc-info-card" class="fc-info-card hidden">
+          <div class="fc-info-head">
+            <span id="fc-card-emoji" class="fc-card-emoji">🍎</span>
+            <div>
+              <h3 id="fc-card-ar">تفاحة</h3>
+              <span id="fc-card-en" dir="ltr">Apple</span>
+            </div>
+            <button id="fc-speak-btn" class="mini-chunky btn-purple" type="button">🔊 انطق</button>
+          </div>
+          <p id="fc-card-fact" class="fc-card-fact"></p>
+          <button id="fc-quiz-btn" class="chunky-btn btn-yellow" type="button">❓ تحدي سريع <bdi dir="ltr">(+3 🪙)</bdi></button>
+          <div id="fc-quiz-box" class="fc-quiz-box hidden">
+            <p id="fc-quiz-prompt" class="fc-quiz-prompt"></p>
+            <div id="fc-quiz-options" class="fc-quiz-options"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY SCREEN -->
+      <section id="victory-screen" class="screen">
+        <div class="victory-card">
+          <button id="victory-chest-btn" class="victory-chest-btn" type="button" aria-label="افتح صندوق الكنز">
+            <img id="victory-chest-img" src="./assets/img/treasure-closed.png" alt="صندوق الكنز" />
+            <span id="victory-chest-hint" class="victory-chest-hint">اضغط لفتح صندوق الكنز! ✨</span>
+          </button>
+          <h2 class="victory-title">برافو يا بطل!</h2>
+          <p id="victory-stage-name" class="victory-stage-name"></p>
+          <div id="victory-stars" class="victory-stars" aria-label="النجوم المكتسبة"></div>
+          <div id="victory-coins-badge" class="victory-coins-badge"><bdi dir="ltr">+5 🪙</bdi> مكافأة الفوز!</div>
+          <p id="victory-summary" class="victory-summary"></p>
+          <div class="victory-actions">
+            <button id="victory-next-btn" class="chunky-btn btn-mint" type="button">
+              المرحلة التالية ➡️
+            </button>
+            <button id="victory-replay-btn" class="chunky-btn btn-yellow" type="button">
+              العب تاني 🔄
+            </button>
+            <button id="victory-shop-btn" class="chunky-btn btn-teal" type="button">
+              🛍️ اصرف النجوم في المتجر
+            </button>
+            <button id="victory-home-btn" class="chunky-btn btn-purple" type="button">
+              القائمة الرئيسية 🏠
+            </button>
+          </div>
+          <div class="victory-social-strip">
+            <span>تابع دروس عمرو ومليكة:</span>
+            <div class="social-links-grid compact">
+              <a
+                class="social-btn social-fb"
+                href="https://www.facebook.com/amr.and.malika"
+                target="_blank"
+                rel="noopener noreferrer"
+              >فيسبوك</a>
+              <a
+                class="social-btn social-yt"
+                href="https://www.youtube.com/@%D8%B9%D9%85%D8%B1%D9%88%D9%88%D9%85%D9%84%D9%8A%D9%83%D8%A9"
+                target="_blank"
+                rel="noopener noreferrer"
+              >يوتيوب</a>
+              <a
+                class="social-btn social-tt"
+                href="https://www.tiktok.com/@amr_malika"
+                target="_blank"
+                rel="noopener noreferrer"
+              >تيك توك</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-PLAYER DUEL ARENA SCREEN -->
+      <section id="duel-screen" class="screen" aria-live="polite"></section>
+
+      <!-- MODALS -->
+      <div id="shop-modal" class="modal-backdrop hidden"></div>
+      <div id="flashcards-modal" class="modal-backdrop hidden"></div>
+      <div id="parent-modal" class="modal-backdrop hidden"></div>
+    </div>
+
+  </body>
+</html>
