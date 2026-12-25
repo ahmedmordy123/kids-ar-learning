@@ -55,6 +55,8 @@ const DOM = {
   openShopBtn: document.getElementById('open-shop-btn'),
   openParentBtn: document.getElementById('open-parent-btn'),
   openDuelBtn: document.getElementById('open-duel-btn'),
+  heroQuickPlayBtn: document.getElementById('hero-quick-play-btn'),
+  heroQuickPlaySub: document.getElementById('hero-quick-play-sub'),
   homeMusicBtn: document.getElementById('home-music-btn'),
   homeMuteBtn: document.getElementById('home-mute-btn'),
 
@@ -304,12 +306,20 @@ function renderStarsString(stars) {
   return '⭐'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars));
 }
 
+function getRecommendedStage(grade) {
+  return grade.stages.find((s) => getStageStars(s.id) < 3) || grade.stages[0];
+}
+
 function renderHome() {
   const grade = getActiveGrade();
+  const recommended = getRecommendedStage(grade);
   syncHeaderStats();
   syncMascotHats();
-  homeMascot.setMood('happy', 'أهلًا يا بطل! جاهز نلعب ونذاكر؟ 🌟');
-  DOM.activeGradeTitle.textContent = `خريطة مراحل ${grade.titleAr}`;
+  homeMascot.setMood('happy', 'أهلًا يا بطل! اختار صفك واضغط ابدأ 🌟');
+  DOM.activeGradeTitle.textContent = `أو اختار مرحلة من ${grade.shortTitleAr || grade.titleAr}`;
+  if (DOM.heroQuickPlaySub && recommended) {
+    DOM.heroQuickPlaySub.textContent = `هتبدأ بـ: ${recommended.icon} ${recommended.titleAr}`;
+  }
 
   DOM.gradeTabs.innerHTML = '';
   CURRICULUM_GRADES.forEach((g) => {
@@ -1019,6 +1029,11 @@ DOM.victoryShopBtn.addEventListener('click', () => {
 });
 
 DOM.openDuelBtn?.addEventListener('click', () => openDuelScreen());
+
+DOM.heroQuickPlayBtn?.addEventListener('click', () => {
+  const rec = getRecommendedStage(getActiveGrade());
+  if (rec) startStage(rec);
+});
 
 DOM.victoryHomeBtn.addEventListener('click', goHome);
 

@@ -47,111 +47,102 @@
 
       <!-- HOME SCREEN -->
       <section id="home-screen" class="screen active">
+        <!-- 1. Slim Compact Header -->
         <header class="home-header">
           <div class="brand-badge">
             <span class="brand-icon" aria-hidden="true">📷</span>
-            <div>
-              <h1 class="game-title">مغامرة الكاميرا الذكية <span class="ver-badge">v2</span></h1>
-              <p class="game-subtitle">العب بيدك والكاميرا وذاكر بالواقع المعزز!</p>
-            </div>
+            <h1 class="game-title">مغامرة الكاميرا الذكية</h1>
           </div>
 
-          <div class="header-pills">
-            <div class="coins-pill" aria-label="عملات النجوم">
+          <div class="header-right">
+            <div class="coins-pill compact-pill" aria-label="عملات النجوم">
               <span aria-hidden="true">🪙</span>
               <span id="total-coins-count" dir="ltr">0</span>
             </div>
-            <div class="stars-pill" aria-label="مجموع النجوم">
+            <div class="stars-pill compact-pill" aria-label="مجموع النجوم">
               <span aria-hidden="true">⭐</span>
               <span id="total-stars-count" dir="ltr">0</span>
             </div>
-          </div>
-        </header>
-
-        <!-- Home Mascot Greeting + Quick Actions -->
-        <div class="home-hero-row">
-          <div id="home-mascot" class="home-mascot-box"></div>
-          <div class="home-quick-buttons">
-            <button id="open-shop-btn" class="quick-btn qb-gold" type="button">
-              <span>🛍️</span>
-              <span>متجر النجوم</span>
+            <button id="open-parent-btn" class="hdr-icon-btn" type="button" aria-label="تقرير ولي الأمر" title="للأهل">
+              👨‍👩‍👧
             </button>
-            <button id="open-parent-btn" class="quick-btn qb-teal" type="button">
-              <span>👨‍👩‍👧</span>
-              <span>تقرير ولي الأمر</span>
-            </button>
-            <button id="home-music-btn" class="icon-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+            <button id="home-music-btn" class="hdr-icon-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
               🎵
             </button>
-            <button id="home-mute-btn" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+            <button id="home-mute-btn" class="hdr-icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
               🔊
             </button>
           </div>
-        </div>
+        </header>
 
-        <!-- Mode Switcher & Magic Flashcards -->
-        <div class="home-controls">
-          <div class="mode-toggle" role="group" aria-label="اختيار وضع الكاميرا">
-            <button id="mode-ar-btn" class="mode-btn active" type="button" aria-pressed="true">
-              <span aria-hidden="true">📷</span>
-              <span>وضع الكاميرا (AR)</span>
-            </button>
-            <button id="mode-demo-btn" class="mode-btn" type="button" aria-pressed="false">
-              <span aria-hidden="true">🖥️</span>
-              <span>وضع التجربة</span>
-            </button>
+        <!-- 2. Hero First-Time Start Card (Main Above-the-Fold Focus) -->
+        <div class="hero-start-card">
+          <div class="hero-top-row">
+            <div id="home-mascot" class="home-mascot-box"></div>
           </div>
-        </div>
 
-        <!-- Standalone 2-Player Battle Arena Banner -->
-        <div class="duel-banner">
-          <div class="duel-banner-info">
-            <span class="duel-banner-icon" aria-hidden="true">⚔️</span>
-            <div>
-              <strong>ساحة التحدي (تحدي لاعبين)</strong>
-              <p>حرب النجوم بالمذاكرة — أخ وأخته على موبايل واحد أو موبايلين بالكاميرا!</p>
-            </div>
+          <div class="quick-steps-strip" aria-label="طريقة اللعب">
+            <span class="qstep"><b>1</b> اختار صفك</span>
+            <span class="qstep-arrow" aria-hidden="true">←</span>
+            <span class="qstep"><b>2</b> اضغط ابدأ</span>
+            <span class="qstep-arrow" aria-hidden="true">←</span>
+            <span class="qstep"><b>3</b> المس الصح</span>
           </div>
-          <button id="open-duel-btn" class="mini-chunky btn-duel-launch" type="button">
-            ⚔️ ادخل التحدي
+
+          <!-- Grade Tabs inside Hero -->
+          <div id="grade-tabs" class="grade-tabs" role="tablist" aria-label="اختيار الصف الدراسي"></div>
+
+          <!-- ONE HUGE Primary Start CTA -->
+          <button id="hero-quick-play-btn" class="hero-play-btn" type="button">
+            <span>▶ ابدأ اللعب الآن!</span>
+            <small id="hero-quick-play-sub">هتبدأ بـ: 🎈 مغامرة الأرقام</small>
           </button>
         </div>
 
-        <div class="magic-cards-banner">
-          <div class="magic-banner-info">
-            <span class="magic-banner-icon">🃏</span>
-            <div>
-              <strong>الكروت السحرية (AR)</strong>
-              <p>وجّه الكاميرا على كارت مطبوع أو اعرض كارت تجريبي وشوف مجسم 3D يطلع فوقه!</p>
+        <!-- 3. Two Big Feature Mode Tiles -->
+        <div class="home-modes-row">
+          <button id="open-duel-btn" class="mode-tile tile-duel" type="button">
+            <span class="mode-tile-icon" aria-hidden="true">⚔️</span>
+            <div class="mode-tile-text">
+              <strong>تحدي لاعبين</strong>
+              <span>أخ وأخته أو موبايلين</span>
             </div>
-          </div>
-          <div class="magic-banner-actions">
-            <button id="open-flashcard-scanner-btn" class="mini-chunky btn-mint" type="button">
-              📷 افتح الماسح
-            </button>
-            <button id="open-print-cards-btn" class="mini-chunky btn-yellow" type="button">
-              🖨️ طباعة الكروت
-            </button>
-          </div>
+          </button>
+
+          <button id="open-flashcard-scanner-btn" class="mode-tile tile-cards" type="button">
+            <span class="mode-tile-icon" aria-hidden="true">🃏</span>
+            <div class="mode-tile-text">
+              <strong>الكروت السحرية</strong>
+              <span>مجسمات 3D بالورق</span>
+            </div>
+          </button>
         </div>
 
-        <!-- Grade Tabs (ALL 3 Unlocked!) -->
-        <div id="grade-tabs" class="grade-tabs" role="tablist" aria-label="اختيار الصف الدراسي"></div>
+        <!-- 4. Shop & Print Cards Bar -->
+        <div class="home-utility-bar">
+          <button id="open-shop-btn" class="util-btn qb-gold" type="button">
+            🛍️ متجر النجوم
+          </button>
+          <button id="open-print-cards-btn" class="util-btn qb-teal" type="button">
+            🖨️ طباعة الكروت (A4)
+          </button>
+        </div>
 
+        <!-- 5. Compact 2-Column Stages Grid -->
         <div class="stages-heading-row">
-          <h2 id="active-grade-title" class="section-title">خريطة مراحل الصف الأول الابتدائي</h2>
-          <span class="hint-chip">اضغط على أي مرحلة وابدأ فورًا!</span>
+          <h2 id="active-grade-title" class="section-title">أو اختار مرحلة بنفسك</h2>
+          <span class="hint-chip">مراحل مفتوحة</span>
         </div>
 
         <div id="stages-grid" class="stages-grid adventure-path"></div>
 
-        <!-- Amr & Malika Lessons Social Card -->
+        <!-- 6. Amr & Malika Lessons Social Card -->
         <section id="lessons-social-card" class="lessons-social-card" aria-label="دروس عمرو ومليكة">
           <div class="lessons-social-head">
             <span class="lessons-social-emoji" aria-hidden="true">🎬</span>
             <div>
               <h2>تابع دروس عمرو ومليكة</h2>
-              <p>فيديوهات ودروس تعليمية ممتعة للأطفال — اختار منصتك المفضلة:</p>
+              <p>فيديوهات ودروس تعليمية ممتعة للأطفال:</p>
             </div>
           </div>
           <div class="social-links-grid">
@@ -191,10 +182,21 @@
           </div>
         </section>
 
+        <!-- 7. Unobtrusive Bottom Display Mode Bar -->
+        <div class="home-controls bottom-mode-bar">
+          <span class="bottom-mode-label">إعدادات العرض:</span>
+          <div class="mode-toggle" role="group" aria-label="اختيار وضع الكاميرا">
+            <button id="mode-ar-btn" class="mode-btn active" type="button" aria-pressed="true">
+              <span>📷 كاميرا AR</span>
+            </button>
+            <button id="mode-demo-btn" class="mode-btn" type="button" aria-pressed="false">
+              <span>🖥️ بدون كاميرا</span>
+            </button>
+          </div>
+        </div>
+
         <footer class="home-footer">
-          <p>
-            ✨ جديد في v2: 3 صفوف مفتوحة • مسائل حساب لا نهائية • مجسمات 3D حقيقية • تتبع اليد بالكاميرا (🖐️) • كروت سحرية للطباعة • متجر النجوم • تقرير لولي الأمر.
-          </p>
+          <p>مغامرة الكاميرا الذكية • لعبة تعليمية مجانية للصف الأول والثاني والثالث الابتدائي</p>
         </footer>
       </section>
 
