@@ -1,0 +1,990 @@
+import { CURRICULUM_GRADES, MAGIC_FLASHCARDS, pickStageQuestions } from './curriculum/index.js';
+import {
+  getState,
+  getStageStars,
+  getTotalStars,
+  getCoins,
+  addCoins,
+  awardAnswer,
+  recordStageCompletion,
+  updateSettings
+} from './state/store.js';
+import {
+  unlockAudio,
+  playClick,
+  playBlaster,
+  playCorrect,
+  playCombo,
+  playWrong,
+  playCoin,
+  playMagicCard,
+  playVictory,
+  setMuted,
+  isMuted
+} from './audio/sfx.js';
+import { startBgm, stopBgm, setBgmEnabled, isBgmEnabled } from './audio/bgm.js';
+import { speakArabic, speakEnglish, speakSequence, stopSpeech, getRandomPraiseAr, getRandomRetryAr } from './audio/voice.js';
+import { startCamera, flipCamera, stopCamera } from './ar/cameraFeed.js';
+import { createOrientationController } from './ar/orientationController.js';
+import { createSceneManager } from './ar/sceneManager.js';
+import { createHandTracker } from './ar/handTracker.js';
+import { createFlashcardScanner } from './ar/flashcardScanner.js';
+import { createMascotWidget } from './ui/mascot.js';
+import { createShopModal } from './ui/shopModal.js';
+import { createFlashcardsModal } from './ui/flashcardsModal.js';
+import { createParentModal } from './ui/parentModal.js';
+
+const DOM = {
+  cameraVideo: document.getElementById('ar-camera'),
+  demoBackdrop: document.getElementById('demo-backdrop'),
+  threeContainer: document.getElementById('three-container'),
+
+  handCursor: document.getElementById('hand-cursor'),
+  handRingFill: document.getElementById('hand-ring-fill'),
+
+  homeScreen: document.getElementById('home-screen'),
+  hudScreen: document.getElementById('hud-screen'),
+  flashcardScreen: document.getElementById('flashcard-screen'),
+  victoryScreen: document.getElementById('victory-screen'),
+
+  totalCoinsCount: document.getElementById('total-coins-count'),
+  totalStarsCount: document.getElementById('total-stars-count'),
+  homeMascot: document.getElementById('home-mascot'),
+  openShopBtn: document.getElementById('open-shop-btn'),
+  openParentBtn: document.getElementById('open-parent-btn'),
+  homeMusicBtn: document.getElementById('home-music-btn'),
+  homeMuteBtn: document.getElementById('home-mute-btn'),
+
+  modeArBtn: document.getElementById('mode-ar-btn'),
+  modeDemoBtn: document.getElementById('mode-demo-btn'),
+  openFlashcardScannerBtn: document.getElementById('open-flashcard-scanner-btn'),
+  openPrintCardsBtn: document.getElementById('open-print-cards-btn'),
+  gradeTabs: document.getElementById('grade-tabs'),
+  activeGradeTitle: document.getElementById('active-grade-title'),
+  stagesGrid: document.getElementById('stages-grid'),
+
+  hudHomeBtn: document.getElementById('hud-home-btn'),
+  hudProgressText: document.getElementById('hud-progress-text'),
+  hudComboBadge: document.getElementById('hud-combo-badge'),
+  hudTimerPill: document.getElementById('hud-timer-pill'),
+  hudHandBtn: document.getElementById('hud-hand-btn'),
+  hudFlipBtn: document.getElementById('hud-flip-btn'),
+  hudRecenterBtn: document.getElementById('hud-recenter-btn'),
+  hudCameraBtn: document.getElementById('hud-camera-btn'),
+  hudMusicBtn: document.getElementById('hud-music-btn'),
+  hudMuteBtn: document.getElementById('hud-mute-btn'),
+  cameraNotice: document.getElementById('camera-notice'),
+
+  questionStageBadge: document.getElementById('question-stage-badge'),
+  questionStepBadge: document.getElementById('question-step-badge'),
+  questionVisual: document.getElementById('question-visual'),
+  questionPrompt: document.getElementById('question-prompt'),
+  visualHintBox: document.getElementById('visual-hint-box'),
+  listenBtn: document.getElementById('listen-btn'),
+
+  reticle: document.getElementById('reticle'),
+  guideLeft: document.getElementById('guide-left'),
+  guideRight: document.getElementById('guide-right'),
+  feedbackToast: document.getElementById('feedback-toast'),
+  hudMascot: document.getElementById('hud-mascot'),
+
+  fcHomeBtn: document.getElementById('fc-home-btn'),
+  fcPrintBtn: document.getElementById('fc-print-btn'),
+  fcDemoCycleBtn: document.getElementById('fc-demo-cycle-btn'),
+  fcStatusPill: document.getElementById('fc-status-pill'),
+  fcInfoCard: document.getElementById('fc-info-card'),
+  fcCardEmoji: document.getElementById('fc-card-emoji'),
+  fcCardAr: document.getElementById('fc-card-ar'),
+  fcCardEn: document.getElementById('fc-card-en'),
+  fcSpeakBtn: document.getElementById('fc-speak-btn'),
+  fcCardFact: document.getElementById('fc-card-fact'),
+  fcQuizBtn: document.getElementById('fc-quiz-btn'),
+  fcQuizBox: document.getElementById('fc-quiz-box'),
+  fcQuizPrompt: document.getElementById('fc-quiz-prompt'),
+  fcQuizOptions: document.getElementById('fc-quiz-options'),
+
+  victoryStageName: document.getElementById('victory-stage-name'),
+  victoryStars: document.getElementById('victory-stars'),
+  victoryCoinsBadge: document.getElementById('victory-coins-badge'),
+  victorySummary: document.getElementById('victory-summary'),
+  victoryNextBtn: document.getElementById('victory-next-btn'),
+  victoryReplayBtn: document.getElementById('victory-replay-btn'),
+  victoryShopBtn: document.getElementById('victory-shop-btn'),
+  victoryHomeBtn: document.getElementById('victory-home-btn'),
+
+  shopModal: document.getElementById('shop-modal'),
+  flashcardsModal: document.getElementById('flashcards-modal'),
+  parentModal: document.getElementById('parent-modal')
+};
+
+const state = {
+  screen: 'home', // 'home' | 'playing' | 'celebrating' | 'victory' | 'flashcards'
+  selectedGradeId: CURRICULUM_GRADES[0].id,
+  activeStage: null,
+  useCameraMode: true,
+  handModeOn: false,
+  questions: [],
+  questionIndex: 0,
+  score: 0,
+  mistakes: 0,
+  streak: 0,
+  timerSeconds: 20,
+  activeFlashcard: null,
+  demoCardIndex: -1
+};
+
+let sceneManager = null;
+let orientationController = null;
+let handTracker = null;
+let flashcardScanner = null;
+let rafId = null;
+let lastFrameTime = 0;
+let advanceTimer = null;
+let toastTimer = null;
+let noticeTimer = null;
+let questionTimerId = null;
+
+// Hand dwell tracking
+let dwellTargetId = null;
+let dwellStartMs = 0;
+let lastPinchFireMs = 0;
+const DWELL_MS = 850;
+const RING_CIRCUMFERENCE = 157;
+
+const homeMascot = createMascotWidget(DOM.homeMascot);
+const hudMascot = createMascotWidget(DOM.hudMascot);
+
+const shopModal = createShopModal(DOM.shopModal, {
+  onChange: () => {
+    syncMascotHats();
+    syncHeaderStats();
+  }
+});
+
+const flashcardsModal = createFlashcardsModal(DOM.flashcardsModal, {
+  onOpenScanner: () => openFlashcardScanner()
+});
+
+const parentModal = createParentModal(DOM.parentModal, {
+  onSettingsChange: (settings) => {
+    setBgmEnabled(settings.musicOn);
+    syncAudioButtons();
+  },
+  onReset: () => {
+    syncMascotHats();
+    renderHome();
+  },
+  onOpenPrintCards: () => flashcardsModal.open()
+});
+
+function stripEmoji(text) {
+  return String(text || '')
+    .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '')
+    .trim();
+}
+
+function getActiveGrade() {
+  return CURRICULUM_GRADES.find((g) => g.id === state.selectedGradeId) || CURRICULUM_GRADES[0];
+}
+
+function syncMascotHats() {
+  const hat = getState().equipped.hat;
+  homeMascot.setHat(hat);
+  hudMascot.setHat(hat);
+}
+
+function syncHeaderStats() {
+  DOM.totalStarsCount.textContent = String(getTotalStars());
+  DOM.totalCoinsCount.textContent = String(getCoins());
+}
+
+function showScreen(screenName) {
+  DOM.homeScreen.classList.toggle('active', screenName === 'home');
+  DOM.hudScreen.classList.toggle('active', screenName === 'hud');
+  DOM.flashcardScreen.classList.toggle('active', screenName === 'flashcards');
+  DOM.victoryScreen.classList.toggle('active', screenName === 'victory');
+}
+
+function syncAudioButtons() {
+  const muted = isMuted();
+  const musicOn = isBgmEnabled();
+  DOM.homeMuteBtn.textContent = muted ? '🔇' : '🔊';
+  DOM.hudMuteBtn.textContent = muted ? '🔇' : '🔊';
+  DOM.homeMusicBtn.textContent = musicOn ? '🎵' : '🔕';
+  DOM.hudMusicBtn.textContent = musicOn ? '🎵' : '🔕';
+  DOM.homeMusicBtn.classList.toggle('off', !musicOn);
+  DOM.hudMusicBtn.classList.toggle('off', !musicOn);
+  DOM.homeMuteBtn.classList.toggle('off', muted);
+  DOM.hudMuteBtn.classList.toggle('off', muted);
+  if (muted) stopSpeech();
+}
+
+function syncModeButtons() {
+  DOM.modeArBtn.classList.toggle('active', state.useCameraMode);
+  DOM.modeArBtn.setAttribute('aria-pressed', String(state.useCameraMode));
+  DOM.modeDemoBtn.classList.toggle('active', !state.useCameraMode);
+  DOM.modeDemoBtn.setAttribute('aria-pressed', String(!state.useCameraMode));
+  DOM.hudCameraBtn.textContent = state.useCameraMode ? '📷' : '🖥️';
+  DOM.hudHandBtn.classList.toggle('active-toggle', state.handModeOn);
+}
+
+function showCameraNotice(message, autoHideMs = 4000) {
+  clearTimeout(noticeTimer);
+  if (!message) {
+    DOM.cameraNotice.classList.add('hidden');
+    DOM.cameraNotice.textContent = '';
+    return;
+  }
+  DOM.cameraNotice.textContent = message;
+  DOM.cameraNotice.classList.remove('hidden');
+  if (autoHideMs > 0) {
+    noticeTimer = setTimeout(() => {
+      DOM.cameraNotice.classList.add('hidden');
+    }, autoHideMs);
+  }
+}
+
+function showToast(message, kind = 'success', durationMs = 1350) {
+  clearTimeout(toastTimer);
+  DOM.feedbackToast.textContent = message;
+  DOM.feedbackToast.className = `feedback-toast ${kind}`;
+  toastTimer = setTimeout(() => {
+    DOM.feedbackToast.classList.add('hidden');
+  }, durationMs);
+}
+
+function renderStarsString(stars) {
+  return '⭐'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars));
+}
+
+function renderHome() {
+  const grade = getActiveGrade();
+  syncHeaderStats();
+  syncMascotHats();
+  homeMascot.setMood('happy', 'أهلًا يا بطل! جاهز نلعب ونذاكر؟ 🌟');
+  DOM.activeGradeTitle.textContent = `خريطة مراحل ${grade.titleAr}`;
+
+  DOM.gradeTabs.innerHTML = '';
+  CURRICULUM_GRADES.forEach((g) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `grade-tab${g.id === grade.id ? ' selected' : ''}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(g.id === grade.id));
+    btn.innerHTML = `<span>${g.shortTitleAr || g.titleAr}</span><span class="grade-tab-sub">${g.badgeAr || ''}</span>`;
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      playClick();
+      state.selectedGradeId = g.id;
+      renderHome();
+    });
+    DOM.gradeTabs.appendChild(btn);
+  });
+
+  DOM.stagesGrid.innerHTML = '';
+  grade.stages.forEach((stage, idx) => {
+    const earned = getStageStars(stage.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'stage-card';
+    card.style.setProperty('--accent', stage.accentColor);
+    card.style.setProperty('--card-shadow', stage.shadowColor || 'rgba(0,0,0,0.18)');
+    card.innerHTML = `
+      <span class="stage-step-num">${idx + 1}</span>
+      <div class="stage-icon-bubble" aria-hidden="true">${stage.icon}</div>
+      <div class="stage-title">${stage.titleAr}</div>
+      <div class="stage-subtitle">${stage.subtitleAr}</div>
+      <div class="stage-stars" aria-label="النجوم ${earned} من 3">${renderStarsString(earned)}</div>
+      <div class="stage-play-pill">ابدأ اللعب ▶</div>
+    `;
+    card.addEventListener('click', () => startStage(stage));
+    DOM.stagesGrid.appendChild(card);
+  });
+}
+
+function getCameraFallbackMessage(reason) {
+  switch (reason) {
+    case 'insecure-context':
+      return 'الكاميرا محتاجة رابط HTTPS على الموبايل — اشتغلنا بوضع التجربة 🖥️';
+    case 'denied':
+      return 'تم رفض إذن الكاميرا — تقدر تكمل بوضع التجربة أو تسمح بالكاميرا';
+    case 'no-camera':
+      return 'مفيش كاميرا متاحة هنا — اشتغلنا بوضع التجربة 🖥️';
+    default:
+      return 'المتصفح مش بيدعم الكاميرا هنا — اشتغلنا بوضع التجربة 🖥️';
+  }
+}
+
+async function applyCameraMode(facingModeOverride = null) {
+  if (!state.useCameraMode) {
+    stopCamera(DOM.cameraVideo);
+    DOM.demoBackdrop.classList.remove('hidden-bg');
+    showCameraNotice('');
+    return false;
+  }
+
+  const opts = facingModeOverride ? { facingMode: facingModeOverride } : {};
+  const res = await startCamera(DOM.cameraVideo, opts);
+  if (res.ok) {
+    DOM.demoBackdrop.classList.add('hidden-bg');
+    showCameraNotice('');
+    return true;
+  }
+  DOM.demoBackdrop.classList.remove('hidden-bg');
+  showCameraNotice(getCameraFallbackMessage(res.reason));
+  return false;
+}
+
+function ensureEngine() {
+  if (!sceneManager) {
+    sceneManager = createSceneManager(DOM.threeContainer);
+  }
+  if (!orientationController) {
+    orientationController = createOrientationController(sceneManager.camera, DOM.threeContainer, {
+      onTap: (clientX, clientY) => {
+        if (state.screen !== 'playing' || !sceneManager) return;
+        const hit = sceneManager.raycastPoint(clientX, clientY);
+        if (hit) handleTargetHit(hit);
+      }
+    });
+  }
+  if (!handTracker) {
+    handTracker = createHandTracker(DOM.cameraVideo, {
+      onStatus: (msg) => showCameraNotice(msg),
+      onError: (msg) => {
+        state.handModeOn = false;
+        syncModeButtons();
+        showCameraNotice(msg);
+      },
+      onHandUpdate: ({ visible, clientX, clientY, isPinching }) => {
+        if (!visible || state.screen !== 'playing' || !sceneManager) {
+          DOM.handCursor.classList.add('hidden');
+          dwellTargetId = null;
+          return;
+        }
+
+        DOM.handCursor.classList.remove('hidden');
+        DOM.handCursor.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+
+        const hit = sceneManager.raycastPoint(clientX, clientY);
+        const now = performance.now();
+        if (hit && !hit.popped) {
+          if (isPinching && now - lastPinchFireMs > 550) {
+            lastPinchFireMs = now;
+            dwellTargetId = null;
+            DOM.handRingFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+            handleTargetHit(hit);
+            return;
+          }
+
+          if (dwellTargetId !== hit.option.id) {
+            dwellTargetId = hit.option.id;
+            dwellStartMs = now;
+          }
+          const pct = Math.min(1, (now - dwellStartMs) / DWELL_MS);
+          DOM.handRingFill.style.strokeDashoffset = String(Math.round(RING_CIRCUMFERENCE * (1 - pct)));
+          if (pct >= 1) {
+            dwellTargetId = null;
+            DOM.handRingFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+            handleTargetHit(hit);
+          }
+        } else {
+          dwellTargetId = null;
+          DOM.handRingFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+        }
+      }
+    });
+  }
+  if (!flashcardScanner) {
+    flashcardScanner = createFlashcardScanner(DOM.cameraVideo, {
+      onCardDetected: ({ card, nx, ny, sizeRatio, isNew }) => {
+        if (state.screen !== 'flashcards' || !sceneManager) return;
+        sceneManager.showFlashcardModel(card.modelKey, nx, ny, sizeRatio);
+        if (isNew) {
+          showFlashcardInfo(card);
+        }
+      },
+      onCardLost: () => {
+        if (state.screen === 'flashcards' && state.demoCardIndex === -1) {
+          sceneManager?.hideFlashcardModel();
+        }
+      }
+    });
+  }
+}
+
+function startRenderLoop() {
+  cancelAnimationFrame(rafId);
+  lastFrameTime = performance.now();
+
+  const tick = (now) => {
+    const dt = (now - lastFrameTime) / 1000;
+    lastFrameTime = now;
+
+    if (orientationController && state.screen !== 'flashcards') {
+      orientationController.update();
+    }
+    if (sceneManager) {
+      const { hoveringTarget, correctDirection } = sceneManager.update(dt);
+      const showReticle = state.screen === 'playing' && Boolean(hoveringTarget && !hoveringTarget.popped);
+      DOM.reticle.classList.toggle('locked', showReticle);
+
+      if (state.screen === 'playing') {
+        DOM.guideLeft.classList.toggle('hidden', correctDirection !== 'left');
+        DOM.guideRight.classList.toggle('hidden', correctDirection !== 'right');
+      } else {
+        DOM.guideLeft.classList.add('hidden');
+        DOM.guideRight.classList.add('hidden');
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopQuestionTimer() {
+  clearInterval(questionTimerId);
+  questionTimerId = null;
+  DOM.hudTimerPill.classList.add('hidden');
+  DOM.hudTimerPill.classList.remove('urgent');
+}
+
+function startQuestionTimer() {
+  stopQuestionTimer();
+  if (!getState().settings.timerMode || state.screen !== 'playing') return;
+
+  state.timerSeconds = 20;
+  DOM.hudTimerPill.textContent = `⏱️ ${state.timerSeconds}`;
+  DOM.hudTimerPill.classList.remove('hidden');
+
+  questionTimerId = setInterval(() => {
+    if (state.screen !== 'playing') {
+      stopQuestionTimer();
+      return;
+    }
+    state.timerSeconds -= 1;
+    DOM.hudTimerPill.textContent = `⏱️ ${Math.max(0, state.timerSeconds)}`;
+    DOM.hudTimerPill.classList.toggle('urgent', state.timerSeconds <= 5);
+    if (state.timerSeconds <= 0) {
+      stopQuestionTimer();
+      const q = state.questions[state.questionIndex];
+      if (q?.visualHint) {
+        DOM.visualHintBox.textContent = `💡 ${q.visualHint}`;
+        DOM.visualHintBox.classList.remove('hidden');
+      }
+      hudMascot.setMood('thinking', 'الوقت خلص! شوف التلميح وجرّب! ⏱️');
+      playWrong();
+      speakArabic('الوقت خلص، بص على التلميح وجرب تجاوب!');
+    }
+  }, 1000);
+}
+
+function stopEngineAndTimers() {
+  clearTimeout(advanceTimer);
+  clearTimeout(toastTimer);
+  clearTimeout(noticeTimer);
+  stopQuestionTimer();
+  cancelAnimationFrame(rafId);
+  rafId = null;
+  stopSpeech();
+  DOM.feedbackToast.classList.add('hidden');
+  DOM.guideLeft.classList.add('hidden');
+  DOM.guideRight.classList.add('hidden');
+  DOM.reticle.classList.remove('locked');
+  DOM.handCursor.classList.add('hidden');
+  DOM.visualHintBox.classList.add('hidden');
+
+  if (handTracker) {
+    handTracker.stop();
+    state.handModeOn = false;
+  }
+  if (flashcardScanner) {
+    flashcardScanner.stop();
+  }
+  if (orientationController) {
+    orientationController.stop();
+  }
+  if (sceneManager) {
+    sceneManager.clearTargets();
+    sceneManager.hideFlashcardModel();
+  }
+  stopCamera(DOM.cameraVideo);
+  DOM.demoBackdrop.classList.remove('hidden-bg');
+  syncModeButtons();
+}
+
+function syncComboBadge() {
+  if (state.streak >= 2) {
+    DOM.hudComboBadge.textContent = `🔥 ×${state.streak}`;
+    DOM.hudComboBadge.classList.remove('hidden');
+  } else {
+    DOM.hudComboBadge.classList.add('hidden');
+  }
+}
+
+function renderCurrentQuestion({ speak = true } = {}) {
+  const q = state.questions[state.questionIndex];
+  if (!q || !state.activeStage || !sceneManager) return;
+
+  DOM.hudProgressText.textContent = `${state.score} / ${state.questions.length}`;
+  DOM.questionStageBadge.textContent = `${state.activeStage.icon} ${state.activeStage.titleAr}`;
+  DOM.questionStepBadge.textContent = `سؤال ${state.questionIndex + 1} من ${state.questions.length}`;
+  DOM.questionVisual.textContent = q.spawnMode === 'models-3d' ? '👀 اصطاد المجسم الصح!' : q.visual || '';
+  DOM.questionPrompt.textContent = q.promptAr;
+  DOM.visualHintBox.classList.add('hidden');
+  DOM.visualHintBox.textContent = '';
+
+  const baseYaw = orientationController ? orientationController.getForwardYaw() : 0;
+  sceneManager.spawnTargets(q.spawnMode || state.activeStage.mode, q.options, baseYaw, {
+    balloonSkin: getState().equipped.balloon
+  });
+
+  hudMascot.setMood('idle', q.spawnMode === 'models-3d' ? 'دَوَّر على المجسم 3D! ✨' : '');
+  syncComboBadge();
+  startQuestionTimer();
+
+  if (speak) {
+    speakArabic(q.spokenAr);
+  }
+}
+
+function handleTargetHit(target) {
+  if (state.screen !== 'playing' || !target || target.popped) return;
+  const q = state.questions[state.questionIndex];
+  if (!q) return;
+
+  const blasterSkin = getState().equipped.blaster;
+
+  if (target.option.isCorrect) {
+    state.screen = 'celebrating';
+    stopQuestionTimer();
+    state.score += 1;
+    state.streak += 1;
+    const { earned } = awardAnswer({
+      subject: state.activeStage.subject,
+      isCorrect: true,
+      streak: state.streak
+    });
+    syncComboBadge();
+    DOM.hudProgressText.textContent = `${state.score} / ${state.questions.length}`;
+
+    playBlaster();
+    sceneManager.fireBlasterAt(target, blasterSkin, () => {
+      sceneManager.popTarget(target);
+      playCorrect();
+      if (state.streak >= 2) playCombo(state.streak);
+    });
+
+    const praise = getRandomPraiseAr();
+    const coinNote = earned > 0 ? ` (+${earned} 🪙)` : '';
+    showToast(`${praise}${coinNote}`, 'success', 1450);
+    hudMascot.setMood('celebrate', state.streak >= 2 ? `كومبو ×${state.streak}! 🔥` : 'يا سلام! 🏆');
+
+    const praiseClean = stripEmoji(praise);
+    if (q.speakAnswerEn) {
+      speakSequence([
+        { lang: 'ar', text: praiseClean },
+        { lang: 'en', text: q.speakAnswerEn }
+      ]);
+    } else {
+      speakArabic(praiseClean);
+    }
+
+    const delayMs = q.speakAnswerEn ? 1800 : 1350;
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(() => {
+      state.questionIndex += 1;
+      if (state.questionIndex >= state.questions.length) {
+        openVictoryScreen();
+      } else {
+        state.screen = 'playing';
+        renderCurrentQuestion({ speak: true });
+      }
+    }, delayMs);
+  } else {
+    state.mistakes += 1;
+    state.streak = 0;
+    awardAnswer({
+      subject: state.activeStage.subject,
+      isCorrect: false,
+      streak: 0
+    });
+    syncComboBadge();
+
+    playBlaster();
+    sceneManager.fireBlasterAt(target, blasterSkin, () => {
+      sceneManager.wobbleTarget(target);
+      playWrong();
+    });
+
+    const retryMsg = getRandomRetryAr();
+    showToast(retryMsg, 'retry', 1200);
+    if (q.visualHint) {
+      DOM.visualHintBox.textContent = `💡 ${q.visualHint}`;
+      DOM.visualHintBox.classList.remove('hidden');
+      hudMascot.setMood('thinking', 'بص على التلميح! 💡');
+    } else {
+      hudMascot.setMood('thinking', 'حاول تاني! 💪');
+    }
+    speakArabic(stripEmoji(retryMsg));
+  }
+}
+
+function openVictoryScreen() {
+  state.screen = 'victory';
+  stopQuestionTimer();
+  DOM.guideLeft.classList.add('hidden');
+  DOM.guideRight.classList.add('hidden');
+  DOM.reticle.classList.remove('locked');
+  DOM.handCursor.classList.add('hidden');
+  if (sceneManager) sceneManager.clearTargets();
+
+  const stars = state.mistakes <= 1 ? 3 : state.mistakes <= 3 ? 2 : 1;
+  const { winBonus } = recordStageCompletion(state.activeStage.id, stars);
+
+  DOM.victoryStageName.textContent = `${state.activeStage.icon} ${state.activeStage.titleAr}`;
+  DOM.victoryStars.textContent = renderStarsString(stars);
+  DOM.victoryCoinsBadge.innerHTML = `<bdi dir="ltr">+${winBonus} 🪙</bdi> مكافأة الفوز!`;
+  DOM.victorySummary.textContent = `حلّيت ${state.score} من ${state.questions.length} صح • أخطاء: ${state.mistakes}`;
+
+  const grade = getActiveGrade();
+  const idx = grade.stages.findIndex((s) => s.id === state.activeStage.id);
+  const nextStage = idx >= 0 ? grade.stages[idx + 1] : null;
+  DOM.victoryNextBtn.classList.toggle('hidden', !nextStage);
+
+  showScreen('victory');
+  playVictory();
+  const starWord = stars === 3 ? 'تلات نجوم' : stars === 2 ? 'نجمتين' : 'نجمة';
+  speakArabic(`برافو يا بطل! خلصت المرحلة وكسبت ${starWord}!`);
+}
+
+function startStage(stage) {
+  unlockAudio();
+  playClick();
+  if (getState().settings.musicOn && !isMuted()) startBgm();
+
+  clearTimeout(advanceTimer);
+  clearTimeout(toastTimer);
+  stopQuestionTimer();
+  stopSpeech();
+
+  ensureEngine();
+  if (flashcardScanner) flashcardScanner.stop();
+  sceneManager.hideFlashcardModel();
+
+  const gyroPromise = orientationController.requestGyroPermission();
+
+  state.activeStage = stage;
+  state.questions = pickStageQuestions(stage, stage.questionsPerRound ?? 5);
+  state.questionIndex = 0;
+  state.score = 0;
+  state.mistakes = 0;
+  state.streak = 0;
+  state.screen = 'playing';
+
+  showCameraNotice('');
+  showScreen('hud');
+  DOM.feedbackToast.classList.add('hidden');
+  DOM.reticle.classList.remove('hidden');
+
+  orientationController.start();
+  orientationController.recenter();
+  startRenderLoop();
+  renderCurrentQuestion({ speak: true });
+
+  gyroPromise.catch(() => {});
+  applyCameraMode('environment');
+}
+
+// ===== MAGIC FLASHCARDS AR MODE =====
+function showFlashcardInfo(card) {
+  state.activeFlashcard = card;
+  DOM.fcCardEmoji.textContent = card.emoji;
+  DOM.fcCardAr.textContent = card.nameAr;
+  DOM.fcCardEn.textContent = card.nameEn;
+  DOM.fcCardFact.textContent = card.factAr;
+  DOM.fcQuizBox.classList.add('hidden');
+  DOM.fcQuizBtn.classList.remove('hidden');
+  DOM.fcInfoCard.classList.remove('hidden');
+  DOM.fcStatusPill.textContent = `✨ تم اكتشاف كارت «${card.nameAr}» (${card.nameEn})!`;
+  playMagicCard();
+  speakSequence([
+    { lang: 'ar', text: `${card.nameAr}! ${card.factAr}` },
+    { lang: 'en', text: card.nameEn }
+  ]);
+}
+
+async function openFlashcardScanner() {
+  unlockAudio();
+  playClick();
+  if (getState().settings.musicOn && !isMuted()) startBgm();
+
+  stopEngineAndTimers();
+  ensureEngine();
+
+  state.screen = 'flashcards';
+  state.demoCardIndex = -1;
+  state.activeFlashcard = null;
+  DOM.fcInfoCard.classList.add('hidden');
+  DOM.reticle.classList.add('hidden');
+  DOM.fcStatusPill.textContent = 'وجّه الكاميرا على كارت مطبوع أو اضغط «✨ جرّب كارت»!';
+  sceneManager.camera.quaternion.identity();
+
+  showScreen('flashcards');
+  startRenderLoop();
+
+  if (state.useCameraMode) {
+    const ok = await applyCameraMode('environment');
+    if (ok) {
+      flashcardScanner.start();
+    } else {
+      DOM.fcStatusPill.textContent = 'مفيش كاميرا متاحة — اضغط «✨ جرّب كارت» لمشاهدة المجسمات 3D!';
+    }
+  } else {
+    DOM.demoBackdrop.classList.remove('hidden-bg');
+    DOM.fcStatusPill.textContent = 'وضع التجربة: اضغط «✨ جرّب كارت» لمشاهدة المجسمات 3D!';
+  }
+}
+
+function goHome() {
+  unlockAudio();
+  playClick();
+  state.screen = 'home';
+  state.activeStage = null;
+  state.demoCardIndex = -1;
+  stopEngineAndTimers();
+  renderHome();
+  showScreen('home');
+}
+
+// ===== EVENT LISTENERS =====
+DOM.openShopBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  shopModal.open();
+});
+
+DOM.openParentBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  parentModal.open();
+});
+
+DOM.openFlashcardScannerBtn.addEventListener('click', openFlashcardScanner);
+DOM.openPrintCardsBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  flashcardsModal.open();
+});
+
+DOM.modeArBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  state.useCameraMode = true;
+  syncModeButtons();
+});
+
+DOM.modeDemoBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  state.useCameraMode = false;
+  syncModeButtons();
+});
+
+function toggleMute() {
+  unlockAudio();
+  const nextMuted = !isMuted();
+  setMuted(nextMuted);
+  updateSettings({ muted: nextMuted });
+  syncAudioButtons();
+  if (!nextMuted) playClick();
+}
+
+function toggleMusic() {
+  unlockAudio();
+  playClick();
+  const next = !isBgmEnabled();
+  setBgmEnabled(next);
+  updateSettings({ musicOn: next });
+  syncAudioButtons();
+}
+
+DOM.homeMuteBtn.addEventListener('click', toggleMute);
+DOM.hudMuteBtn.addEventListener('click', toggleMute);
+DOM.homeMusicBtn.addEventListener('click', toggleMusic);
+DOM.hudMusicBtn.addEventListener('click', toggleMusic);
+
+DOM.hudHomeBtn.addEventListener('click', goHome);
+DOM.fcHomeBtn.addEventListener('click', goHome);
+DOM.fcPrintBtn.addEventListener('click', () => {
+  playClick();
+  flashcardsModal.open();
+});
+
+DOM.fcDemoCycleBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  state.demoCardIndex = (state.demoCardIndex + 1) % MAGIC_FLASHCARDS.length;
+  const card = MAGIC_FLASHCARDS[state.demoCardIndex];
+  sceneManager?.showFlashcardModel(card.modelKey, 0.5, 0.36, 0.34);
+  showFlashcardInfo(card);
+});
+
+DOM.fcSpeakBtn.addEventListener('click', () => {
+  unlockAudio();
+  const c = state.activeFlashcard;
+  if (c) speakSequence([{ lang: 'ar', text: c.nameAr }, { lang: 'en', text: c.nameEn }]);
+});
+
+DOM.fcQuizBtn.addEventListener('click', () => {
+  const c = state.activeFlashcard;
+  if (!c) return;
+  playClick();
+  DOM.fcQuizBtn.classList.add('hidden');
+  DOM.fcQuizBox.classList.remove('hidden');
+  DOM.fcQuizPrompt.textContent = c.quizPromptAr;
+  DOM.fcQuizOptions.innerHTML = '';
+
+  const opts = [c.quizAnswer, ...c.quizDistractors].sort(() => Math.random() - 0.5);
+  opts.forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fc-opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      const correct = String(opt) === String(c.quizAnswer);
+      awardAnswer({ subject: 'flashcards', isCorrect: correct, streak: correct ? 1 : 0 });
+      if (correct) {
+        addCoins(1);
+        btn.classList.add('right');
+        playCoin();
+        speakArabic('برافو يا بطل! كسبت 3 عملات!');
+        DOM.fcQuizBox.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      } else {
+        btn.classList.add('wrong');
+        playWrong();
+        speakArabic('حاول تاني!');
+      }
+    });
+    DOM.fcQuizOptions.appendChild(btn);
+  });
+});
+
+DOM.hudRecenterBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  if (orientationController) orientationController.recenter();
+  if (state.screen === 'playing') {
+    renderCurrentQuestion({ speak: false });
+    showToast('تم توسيط الأهداف قدامك! 🎯', 'success', 900);
+  }
+});
+
+DOM.hudCameraBtn.addEventListener('click', async () => {
+  unlockAudio();
+  playClick();
+  state.useCameraMode = !state.useCameraMode;
+  syncModeButtons();
+  await applyCameraMode();
+});
+
+DOM.hudFlipBtn.addEventListener('click', async () => {
+  unlockAudio();
+  playClick();
+  if (!state.useCameraMode) {
+    state.useCameraMode = true;
+    syncModeButtons();
+  }
+  const res = await flipCamera(DOM.cameraVideo);
+  if (res.ok) {
+    DOM.demoBackdrop.classList.add('hidden-bg');
+    showCameraNotice(res.facingMode === 'user' ? 'الكاميرا الأمامية شغالة 🤳' : 'الكاميرا الخلفية شغالة 📷');
+  } else {
+    showCameraNotice(getCameraFallbackMessage(res.reason));
+  }
+});
+
+DOM.hudHandBtn.addEventListener('click', async () => {
+  unlockAudio();
+  playClick();
+  ensureEngine();
+
+  if (state.handModeOn) {
+    state.handModeOn = false;
+    handTracker.stop();
+    DOM.handCursor.classList.add('hidden');
+    syncModeButtons();
+    showCameraNotice('تم إيقاف تتبع اليد.');
+    return;
+  }
+
+  state.useCameraMode = true;
+  syncModeButtons();
+  const camOk = await applyCameraMode('user');
+  if (!camOk) {
+    showCameraNotice('تتبع اليد يحتاج كاميرا (HTTPS على الموبايل). تقدر تكمل باللمس!');
+    return;
+  }
+
+  const started = await handTracker.start();
+  state.handModeOn = started;
+  syncModeButtons();
+});
+
+DOM.listenBtn.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  const q = state.questions[state.questionIndex];
+  if (q) speakArabic(q.spokenAr);
+});
+
+DOM.guideLeft.addEventListener('click', () => {
+  if (orientationController) orientationController.nudgeYaw(0.45);
+});
+
+DOM.guideRight.addEventListener('click', () => {
+  if (orientationController) orientationController.nudgeYaw(-0.45);
+});
+
+DOM.victoryReplayBtn.addEventListener('click', () => {
+  if (state.activeStage) startStage(state.activeStage);
+});
+
+DOM.victoryNextBtn.addEventListener('click', () => {
+  const grade = getActiveGrade();
+  const idx = grade.stages.findIndex((s) => s.id === state.activeStage?.id);
+  const nextStage = idx >= 0 ? grade.stages[idx + 1] : null;
+  if (nextStage) startStage(nextStage);
+  else goHome();
+});
+
+DOM.victoryShopBtn.addEventListener('click', () => {
+  playClick();
+  shopModal.open();
+});
+
+DOM.victoryHomeBtn.addEventListener('click', goHome);
+
+window.addEventListener('resize', () => {
+  if (sceneManager) sceneManager.resize();
+});
+
+window.addEventListener('beforeunload', () => {
+  stopEngineAndTimers();
+  stopBgm();
+  if (sceneManager) {
+    sceneManager.dispose();
+    sceneManager = null;
+  }
+});
+
+// Boot
+const savedSettings = getState().settings;
+setMuted(Boolean(savedSettings.muted));
+setBgmEnabled(Boolean(savedSettings.musicOn));
+syncAudioButtons();
+syncModeButtons();
+renderHome();
+showScreen('home');

@@ -1,0 +1,1 @@
+# Empty config so quick tunnel ignores ~/.cloudflared/config.yml ingress rules
