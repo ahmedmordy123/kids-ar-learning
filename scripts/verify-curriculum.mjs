@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { CURRICULUM_GRADES, MAGIC_FLASHCARDS, pickStageQuestions } from '../src/curriculum/index.js';
 import { validateCurriculum } from '../src/curriculum/schema.js';
+import { buildDuelDeck } from '../src/duel/duelDeck.js';
 
 const result = validateCurriculum(CURRICULUM_GRADES);
 assert.equal(result.ok, true, `Curriculum validation failed:\n- ${result.errors.join('\n- ')}`);
@@ -46,4 +47,16 @@ for (const card of MAGIC_FLASHCARDS) {
   assert.equal(card.quizDistractors.includes(card.quizAnswer), false, `Flashcard ${card.code} answer inside distractors`);
 }
 console.log(`\nPASS MAGIC_FLASHCARDS: ${MAGIC_FLASHCARDS.length} printable QR cards verified.`);
+
+for (const gradeId of ['grade-1', 'grade-2', 'grade-3']) {
+  for (const topic of ['mixed', 'math', 'english']) {
+    const deck = buildDuelDeck({ gradeId, topic, count: 8 });
+    assert.ok(deck.length >= 4, `Duel deck ${gradeId}/${topic} must contain >= 4 questions`);
+    for (const q of deck) {
+      assert.equal(q.options.length, 4, `Duel Q ${q.id} must have 4 options`);
+      assert.equal(q.options.filter((o) => o.isCorrect).length, 1, `Duel Q ${q.id} must have exactly 1 correct option`);
+    }
+  }
+}
+console.log('PASS buildDuelDeck: verified across all 3 grades (mixed, math, english).');
 console.log('ALL V2 CURRICULUM CHECKS PASSED');

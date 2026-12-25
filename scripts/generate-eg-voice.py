@@ -28,8 +28,19 @@ PHRASES = [
     "برافو يا بطل! كسبت 3 عملات!",
     "حاول تاني!",
 
-    # Counting prompt
-    "عدّ الأشكال اللي قدامك، واصطاد البالونة اللي عليها الرقم الصح!",
+    # Counting prompt (explicit Egyptian phonetic diacritics so "قدامك" sounds natural)
+    (
+        "عدّ الأشكال اللي قدامك، واصطاد البالونة اللي عليها الرقم الصح!",
+        "عِدّ الأشكال اللّي أُدَّامَك، واصطاد البالونة اللّي عليها الرقم الصح!"
+    ),
+
+    # Duel Arena (2-player Star Blaster battle)
+    "أهلًا بيكم في ساحة التحدي! مين أسرع بطل؟",
+    "ضربة جامدة! كسرت درع المنافس!",
+    "خلي بالك! المنافس ضرب درعك!",
+    "تجميد! جمّدت المنافس تلات ثواني!",
+    "اللاعب الأول هو البطل! ألف مبروك!",
+    "اللاعب التاني هو البطل! ألف مبروك!",
 
     # Grade 1 Shapes
     "دَوَّر بالكاميرا واصطاد الكرة الحمرا!",
@@ -144,9 +155,14 @@ def key_for_text(text: str) -> str:
     return "p_" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
-async def synth_one(sem: asyncio.Semaphore, text: str, filename: str):
+FORCE_OVERWRITE = {
+    "عدّ الأشكال اللي قدامك، واصطاد البالونة اللي عليها الرقم الصح!",
+}
+
+
+async def synth_one(sem: asyncio.Semaphore, text: str, filename: str, force: bool = False):
     path = OUT_DIR / filename
-    if path.exists() and path.stat().st_size > 500:
+    if not force and path.exists() and path.stat().st_size > 500:
         return True
     async with sem:
         for attempt in range(3):
@@ -167,10 +183,14 @@ async def main():
     manifest = {"voice": VOICE, "phrases": {}, "math": {}}
 
     tasks = []
-    for text in PHRASES:
-        fname = f"{key_for_text(text)}.mp3"
-        manifest["phrases"][text] = f"./audio/eg/{fname}"
-        tasks.append(synth_one(sem, text, fname))
+    for item in PHRASES:
+        if isinstance(item, tuple):
+            manifest_key, tts_text = item
+        else:
+            manifest_key, tts_text = item, item
+        fname = f"{key_for_text(manifest_key)}.mp3"
+        manifest["phrases"][manifest_key] = f"./audio/eg/{fname}"
+        tasks.append(synth_one(sem, tts_text, fname, force=(manifest_key in FORCE_OVERWRITE)))
 
     for token, spoken in MATH_TOKENS.items():
         fname = f"math_{token}.mp3"

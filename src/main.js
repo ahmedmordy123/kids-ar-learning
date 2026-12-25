@@ -33,6 +33,7 @@ import { createMascotWidget } from './ui/mascot.js';
 import { createShopModal } from './ui/shopModal.js';
 import { createFlashcardsModal } from './ui/flashcardsModal.js';
 import { createParentModal } from './ui/parentModal.js';
+import { createDuelArena } from './duel/duelArena.js';
 
 const DOM = {
   cameraVideo: document.getElementById('ar-camera'),
@@ -46,12 +47,14 @@ const DOM = {
   hudScreen: document.getElementById('hud-screen'),
   flashcardScreen: document.getElementById('flashcard-screen'),
   victoryScreen: document.getElementById('victory-screen'),
+  duelScreen: document.getElementById('duel-screen'),
 
   totalCoinsCount: document.getElementById('total-coins-count'),
   totalStarsCount: document.getElementById('total-stars-count'),
   homeMascot: document.getElementById('home-mascot'),
   openShopBtn: document.getElementById('open-shop-btn'),
   openParentBtn: document.getElementById('open-parent-btn'),
+  openDuelBtn: document.getElementById('open-duel-btn'),
   homeMusicBtn: document.getElementById('home-music-btn'),
   homeMuteBtn: document.getElementById('home-mute-btn'),
 
@@ -177,6 +180,49 @@ const parentModal = createParentModal(DOM.parentModal, {
   onOpenPrintCards: () => flashcardsModal.open()
 });
 
+const duelArena = createDuelArena(DOM.duelScreen, {
+  onExit: () => {
+    goHome();
+  },
+  onStartArDuel: () => {
+    ensureEngine();
+    orientationController.start();
+    orientationController.recenter();
+    startRenderLoop();
+    applyCameraMode('environment');
+  },
+  onSpawnArTargets: (options) => {
+    if (!sceneManager) return;
+    const baseYaw = orientationController ? orientationController.getForwardYaw() : 0;
+    sceneManager.spawnTargets('balloons', options, baseYaw, {
+      balloonSkin: getState().equipped.balloon
+    });
+  },
+  onFireArAt: (target, cb) => {
+    sceneManager?.fireBlasterAt(target, getState().equipped.blaster, cb);
+  },
+  onPopArTarget: (target) => sceneManager?.popTarget(target),
+  onWobbleArTarget: (target) => sceneManager?.wobbleTarget(target),
+  onStopArDuel: () => {
+    stopEngineAndTimers();
+  },
+  onRecenterAr: () => {
+    orientationController?.recenter();
+  },
+  onCoinsChanged: () => {
+    syncHeaderStats();
+  }
+});
+
+function openDuelScreen({ joinCode = '' } = {}) {
+  unlockAudio();
+  playClick();
+  stopEngineAndTimers();
+  state.screen = 'duel';
+  showScreen('duel');
+  duelArena.open({ joinCode });
+}
+
 function stripEmoji(text) {
   return String(text || '')
     .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '')
@@ -203,6 +249,7 @@ function showScreen(screenName) {
   DOM.hudScreen.classList.toggle('active', screenName === 'hud');
   DOM.flashcardScreen.classList.toggle('active', screenName === 'flashcards');
   DOM.victoryScreen.classList.toggle('active', screenName === 'victory');
+  DOM.duelScreen.classList.toggle('active', screenName === 'duel');
 }
 
 function syncAudioButtons() {
@@ -342,7 +389,13 @@ function ensureEngine() {
   if (!orientationController) {
     orientationController = createOrientationController(sceneManager.camera, DOM.threeContainer, {
       onTap: (clientX, clientY) => {
-        if (state.screen !== 'playing' || !sceneManager) return;
+        if (!sceneManager) return;
+        if (duelArena.isInArDuel()) {
+          const hit = sceneManager.raycastPoint(clientX, clientY);
+          if (hit) duelArena.handleArTargetTap(hit);
+          return;
+        }
+        if (state.screen !== 'playing') return;
         const hit = sceneManager.raycastPoint(clientX, clientY);
         if (hit) handleTargetHit(hit);
       }
@@ -965,6 +1018,8 @@ DOM.victoryShopBtn.addEventListener('click', () => {
   shopModal.open();
 });
 
+DOM.openDuelBtn?.addEventListener('click', () => openDuelScreen());
+
 DOM.victoryHomeBtn.addEventListener('click', goHome);
 
 window.addEventListener('resize', () => {
@@ -972,6 +1027,7 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('beforeunload', () => {
+  duelArena.close();
   stopEngineAndTimers();
   stopBgm();
   if (sceneManager) {
@@ -987,4 +1043,12 @@ setBgmEnabled(Boolean(savedSettings.musicOn));
 syncAudioButtons();
 syncModeButtons();
 renderHome();
-showScreen('home');
+
+const urlDuelCode = new URLSearchParams(window.location.search).get('duel');
+if (urlDuelCode && /^\d{4}$/.test(urlDuelCode)) {
+  state.screen = 'duel';
+  showScreen('duel');
+  duelArena.open({ joinCode: urlDuelCode });
+} else {
+  showScreen('home');
+}
