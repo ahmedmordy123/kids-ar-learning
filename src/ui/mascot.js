@@ -1,7 +1,7 @@
 const INK = '#26213D';
 
 // Flip to true once custom PNGs are placed in public/assets/img/mascot-*.png
-const USE_CUSTOM_MASCOT_PNG = false;
+const USE_CUSTOM_MASCOT_PNG = true;
 
 function getHatSvg(hatId) {
   switch (hatId) {

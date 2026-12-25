@@ -96,9 +96,17 @@ button {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, #4cc9f0 0%, #80ed99 58%, #ffd166 100%);
+  background: linear-gradient(180deg, #4cc9f0 0%, #c6eeff 58%, #9be564 100%);
   overflow: hidden;
   transition: opacity 0.35s ease;
+}
+
+.demo-backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
 }
 
 #demo-backdrop.hidden-bg {
@@ -247,18 +255,24 @@ button {
 
 .brand-badge { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-.brand-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
+.brand-app-icon {
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--sun), #ffa94d);
-  font-size: 1.35rem;
-  box-shadow: 0 3px 0 var(--sun-dark);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  object-fit: cover;
   flex-shrink: 0;
 }
+
+.mascot-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.home-mascot-box { cursor: pointer; }
 
 .game-title {
   font-size: clamp(1rem, 3.2vw, 1.35rem);
@@ -989,6 +1003,29 @@ button {
 .stage-chip { background: #e3fafc; color: var(--teal-dark); }
 .step-chip { background: #f3f0ff; color: var(--purple-dark); }
 
+.boss-finale-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(90deg, #fff3bf 0%, #ffe8cc 100%);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px 2px 6px;
+  margin: 2px auto 3px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #b43403;
+  animation: pulse-simple 1.2s ease-in-out infinite;
+}
+
+.boss-mini-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .question-visual {
   font-size: clamp(1.35rem, 4.8vw, 1.95rem);
   font-weight: 900;
@@ -1133,7 +1170,8 @@ button {
 }
 
 .fc-info-head { display: flex; align-items: center; gap: 10px; }
-.fc-card-emoji { font-size: 2.5rem; }
+.fc-card-emoji { font-size: 2.5rem; display: inline-flex; align-items: center; justify-content: center; }
+.fc-card-art { width: 56px; height: 56px; object-fit: contain; display: block; }
 .fc-info-head h3 { font-size: 1.3rem; font-weight: 900; line-height: 1.1; }
 .fc-info-head > div { flex: 1; }
 .fc-card-fact { font-size: 0.92rem; font-weight: 700; color: var(--muted); line-height: 1.5; }
@@ -1161,6 +1199,47 @@ button {
   text-align: center;
   box-shadow: 0 12px 0 rgba(132, 94, 247, 0.25), 0 24px 48px rgba(0, 0, 0, 0.3);
   animation: card-pop 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.victory-chest-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: transparent;
+  margin: 0 auto 6px;
+  padding: 4px 10px;
+  animation: bob 2.2s ease-in-out infinite;
+}
+
+.victory-chest-btn img {
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(38, 33, 61, 0.22));
+  transition: transform 0.25s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.victory-chest-btn.opened {
+  animation: none;
+}
+
+.victory-chest-btn.opened img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 18px rgba(255, 210, 63, 0.9));
+}
+
+.victory-chest-hint {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #9c4200;
+  background: #fff3bf;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .trophy-wrap { font-size: 4rem; line-height: 1; margin-bottom: 6px; animation: bob 2.2s ease-in-out infinite; }
@@ -1725,6 +1804,7 @@ button {
 }
 .print-card-top { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
 .print-card-emoji { font-size: 2rem; }
+.print-card-art { width: 64px; height: 64px; object-fit: contain; display: block; flex-shrink: 0; }
 .print-card-ar { font-size: 1.15rem; font-weight: 900; }
 .print-card-en { font-size: 0.92rem; font-weight: 800; color: var(--muted); }
 .print-card-qr { width: 132px; height: 132px; margin: 0 auto 4px; display: block; }
@@ -1783,7 +1863,7 @@ button {
   .cards-actions { grid-template-columns: 1fr; }
   .home-header { justify-content: center; gap: 6px; padding: 7px 10px; }
   .game-title { font-size: 0.96rem; }
-  .brand-icon { width: 32px; height: 32px; font-size: 1.15rem; }
+  .brand-app-icon { width: 34px; height: 34px; border-radius: 10px; }
   .stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stage-card { padding: 12px 10px; border-radius: 20px; gap: 4px; }
   .stage-icon-bubble { width: 52px; height: 52px; border-radius: 16px; font-size: 1.8rem; }

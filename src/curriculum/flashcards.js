@@ -2,6 +2,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:apple',
     modelKey: 'apple',
+    image: './assets/img/card-apple.png',
     emoji: '🍎',
     nameAr: 'تفاحة',
     nameEn: 'Apple',
@@ -14,6 +15,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:cat',
     modelKey: 'cat',
+    image: './assets/img/card-cat.png',
     emoji: '🐱',
     nameAr: 'قطة',
     nameEn: 'Cat',
@@ -26,6 +28,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:sun',
     modelKey: 'sun',
+    image: './assets/img/card-sun.png',
     emoji: '☀️',
     nameAr: 'شمس',
     nameEn: 'Sun',
@@ -38,6 +41,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:car',
     modelKey: 'car',
+    image: './assets/img/card-car.png',
     emoji: '🚗',
     nameAr: 'عربية',
     nameEn: 'Car',
@@ -50,6 +54,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:house',
     modelKey: 'house',
+    image: './assets/img/card-house.png',
     emoji: '🏠',
     nameAr: 'بيت',
     nameEn: 'House',
@@ -62,6 +67,7 @@ export const MAGIC_FLASHCARDS = [
   {
     code: 'AR:star',
     modelKey: 'star',
+    image: './assets/img/card-star.png',
     emoji: '⭐',
     nameAr: 'نجمة',
     nameEn: 'Star',

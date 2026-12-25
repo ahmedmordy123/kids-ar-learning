@@ -83,6 +83,7 @@ const DOM = {
 
   questionStageBadge: document.getElementById('question-stage-badge'),
   questionStepBadge: document.getElementById('question-step-badge'),
+  bossFinaleStrip: document.getElementById('boss-finale-strip'),
   questionVisual: document.getElementById('question-visual'),
   questionPrompt: document.getElementById('question-prompt'),
   visualHintBox: document.getElementById('visual-hint-box'),
@@ -110,6 +111,9 @@ const DOM = {
   fcQuizOptions: document.getElementById('fc-quiz-options'),
 
   victoryStageName: document.getElementById('victory-stage-name'),
+  victoryChestBtn: document.getElementById('victory-chest-btn'),
+  victoryChestImg: document.getElementById('victory-chest-img'),
+  victoryChestHint: document.getElementById('victory-chest-hint'),
   victoryStars: document.getElementById('victory-stars'),
   victoryCoinsBadge: document.getElementById('victory-coins-badge'),
   victorySummary: document.getElementById('victory-summary'),
@@ -135,6 +139,7 @@ const state = {
   mistakes: 0,
   streak: 0,
   timerSeconds: 20,
+  chestOpened: false,
   activeFlashcard: null,
   demoCardIndex: -1
 };
@@ -595,6 +600,8 @@ function renderCurrentQuestion({ speak = true } = {}) {
   DOM.hudProgressText.textContent = `${state.score} / ${state.questions.length}`;
   DOM.questionStageBadge.textContent = `${state.activeStage.icon} ${state.activeStage.titleAr}`;
   DOM.questionStepBadge.textContent = `سؤال ${state.questionIndex + 1} من ${state.questions.length}`;
+  const isBoss = state.questions.length >= 3 && state.questionIndex === state.questions.length - 1;
+  DOM.bossFinaleStrip?.classList.toggle('hidden', !isBoss);
   DOM.questionVisual.textContent = q.spawnMode === 'models-3d' ? '👀 اصطاد المجسم الصح!' : q.visual || '';
   DOM.questionPrompt.textContent = q.promptAr;
   DOM.visualHintBox.classList.add('hidden');
@@ -605,12 +612,19 @@ function renderCurrentQuestion({ speak = true } = {}) {
     balloonSkin: getState().equipped.balloon
   });
 
-  hudMascot.setMood('idle', q.spawnMode === 'models-3d' ? 'دَوَّر على المجسم 3D! ✨' : '');
+  hudMascot.setMood('idle', isBoss ? 'اضرب وحش الأرقام! 🔥' : q.spawnMode === 'models-3d' ? 'دَوَّر على المجسم 3D! ✨' : '');
   syncComboBadge();
   startQuestionTimer();
 
   if (speak) {
-    speakArabic(q.spokenAr);
+    if (isBoss) {
+      speakSequence([
+        { lang: 'ar', text: 'يا خبر! وحش الأرقام ظهر! اضربه بالإجابة الصح!' },
+        { lang: 'ar', text: q.spokenAr }
+      ]);
+    } else {
+      speakArabic(q.spokenAr);
+    }
   }
 }
 
@@ -708,6 +722,11 @@ function openVictoryScreen() {
   const stars = state.mistakes <= 1 ? 3 : state.mistakes <= 3 ? 2 : 1;
   const { winBonus } = recordStageCompletion(state.activeStage.id, stars);
 
+  state.chestOpened = false;
+  if (DOM.victoryChestImg) DOM.victoryChestImg.src = './assets/img/treasure-closed.png';
+  DOM.victoryChestBtn?.classList.remove('opened');
+  if (DOM.victoryChestHint) DOM.victoryChestHint.textContent = 'اضغط لفتح صندوق الكنز! ✨';
+
   DOM.victoryStageName.textContent = state.activeStage.titleAr;
   DOM.victoryStars.innerHTML = renderStarsSvg(stars, 3, 'star-svg-lg');
   DOM.victoryCoinsBadge.innerHTML = `<bdi dir="ltr">+${winBonus} 🪙</bdi> مكافأة الفوز!`;
@@ -765,7 +784,9 @@ function startStage(stage) {
 // ===== MAGIC FLASHCARDS AR MODE =====
 function showFlashcardInfo(card) {
   state.activeFlashcard = card;
-  DOM.fcCardEmoji.textContent = card.emoji;
+  DOM.fcCardEmoji.innerHTML = card.image
+    ? `<img class="fc-card-art" src="${card.image}" alt="${card.nameAr}" />`
+    : card.emoji;
   DOM.fcCardAr.textContent = card.nameAr;
   DOM.fcCardEn.textContent = card.nameEn;
   DOM.fcCardFact.textContent = card.factAr;
@@ -1037,6 +1058,35 @@ DOM.heroQuickPlayBtn?.addEventListener('click', () => {
 });
 
 DOM.victoryHomeBtn.addEventListener('click', goHome);
+
+DOM.victoryChestBtn?.addEventListener('click', () => {
+  unlockAudio();
+  if (state.chestOpened) {
+    playCoin();
+    return;
+  }
+  state.chestOpened = true;
+  if (DOM.victoryChestImg) DOM.victoryChestImg.src = './assets/img/treasure-open.png';
+  DOM.victoryChestBtn.classList.add('opened');
+  addCoins(3);
+  syncHeaderStats();
+  if (DOM.victoryChestHint) DOM.victoryChestHint.textContent = '+3 🪙 فتحت الكنز! 🎉';
+  playCoin();
+  speakArabic('برافو! فتحت صندوق الكنز وكسبت عملات دهبية!');
+});
+
+DOM.homeMascot?.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  homeMascot.setMood('happy', 'أهلًا يا بطل! اختار صفك ويلا نلعب!');
+  speakArabic('أهلًا يا بطل في مغامرة الكاميرا الذكية! اختار صفك ويلا نلعب!');
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 window.addEventListener('resize', () => {
   if (sceneManager) sceneManager.resize();

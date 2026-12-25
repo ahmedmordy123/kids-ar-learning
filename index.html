@@ -7,6 +7,9 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#22B8CF" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/img/app-icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>مغامرة الكاميرا الذكية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,14 +26,7 @@
 
       <!-- Illustrated Sky Backdrop Fallback -->
       <div id="demo-backdrop" aria-hidden="true">
-        <div class="cloud cloud-1"></div>
-        <div class="cloud cloud-2"></div>
-        <div class="cloud cloud-3"></div>
-        <div class="hill hill-back"></div>
-        <div class="hill hill-front"></div>
-        <div class="sparkle sparkle-1">✨</div>
-        <div class="sparkle sparkle-2">⭐</div>
-        <div class="sparkle sparkle-3">🌈</div>
+        <img id="demo-backdrop-img" class="demo-backdrop-img" src="./assets/img/bg-demo.jpg" alt="" />
       </div>
 
       <!-- Transparent 3D WebGL Layer -->
@@ -50,7 +46,7 @@
         <!-- 1. Slim Compact Header -->
         <header class="home-header">
           <div class="brand-badge">
-            <span class="brand-icon" data-ico="camera" data-ico-cls="ui-ico-lg" aria-hidden="true"></span>
+            <img src="./assets/img/app-icon-192.png" class="brand-app-icon" alt="مغامرة الكاميرا الذكية" />
             <h1 class="game-title">مغامرة الكاميرا الذكية</h1>
           </div>
 
@@ -259,6 +255,10 @@
               <span>اسمع</span>
             </button>
           </div>
+          <div id="boss-finale-strip" class="boss-finale-strip hidden">
+            <img src="./assets/img/boss-monster.png" class="boss-mini-img" alt="وحش الأرقام" />
+            <span>🔥 سؤال الوحش الأخير! اضربه بالإجابة الصح!</span>
+          </div>
           <div id="question-visual" class="question-visual" aria-hidden="true"></div>
           <p id="question-prompt" class="question-prompt"></p>
           <div id="visual-hint-box" class="visual-hint-box hidden"></div>
@@ -334,7 +334,10 @@
       <!-- VICTORY SCREEN -->
       <section id="victory-screen" class="screen">
         <div class="victory-card">
-          <div class="trophy-wrap" aria-hidden="true">🏆</div>
+          <button id="victory-chest-btn" class="victory-chest-btn" type="button" aria-label="افتح صندوق الكنز">
+            <img id="victory-chest-img" src="./assets/img/treasure-closed.png" alt="صندوق الكنز" />
+            <span id="victory-chest-hint" class="victory-chest-hint">اضغط لفتح صندوق الكنز! ✨</span>
+          </button>
           <h2 class="victory-title">برافو يا بطل!</h2>
           <p id="victory-stage-name" class="victory-stage-name"></p>
           <div id="victory-stars" class="victory-stars" aria-label="النجوم المكتسبة"></div>

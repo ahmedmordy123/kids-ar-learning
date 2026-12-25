@@ -47,7 +47,7 @@ export function createFlashcardsModal(modalEl, { onOpenScanner } = {}) {
       el.style.setProperty('--card-accent', card.accentColor);
       el.innerHTML = `
         <div class="print-card-top">
-          <span class="print-card-emoji">${card.emoji}</span>
+          <img class="print-card-art" src="${card.image}" alt="${card.nameAr}" />
           <div>
             <div class="print-card-ar">${card.nameAr}</div>
             <div class="print-card-en" dir="ltr">${card.nameEn}</div>
