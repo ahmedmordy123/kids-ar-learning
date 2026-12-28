@@ -1,14 +1,19 @@
 import { CURRICULUM_GRADES, MAGIC_FLASHCARDS, pickStageQuestions } from './curriculum/index.js';
 import {
   getState,
+  getActiveProfile,
   getStageStars,
   getTotalStars,
   getCoins,
   addCoins,
   awardAnswer,
   recordStageCompletion,
+  getDailyQuestStatus,
+  claimDailyQuestReward,
+  getWeeklyLeaderboardMeta,
   updateSettings
 } from './state/store.js';
+import { syncWeeklyScore } from './state/cloudLeaderboard.js';
 import {
   unlockAudio,
   playClick,
@@ -33,7 +38,11 @@ import { createMascotWidget } from './ui/mascot.js';
 import { createShopModal } from './ui/shopModal.js';
 import { createFlashcardsModal } from './ui/flashcardsModal.js';
 import { createParentModal } from './ui/parentModal.js';
+import { createProfileModal } from './ui/profileModal.js';
+import { createCertificateModal } from './ui/certificateModal.js';
+import { createLeaderboardModal } from './ui/leaderboardModal.js';
 import { createDuelArena } from './duel/duelArena.js';
+import { createBossBattle } from './boss/bossBattle.js';
 import { iconSvg, hydrateIcons, stageIconSvg, renderStarsSvg } from './ui/icons.js';
 
 const DOM = {
@@ -49,13 +58,24 @@ const DOM = {
   flashcardScreen: document.getElementById('flashcard-screen'),
   victoryScreen: document.getElementById('victory-screen'),
   duelScreen: document.getElementById('duel-screen'),
+  bossScreen: document.getElementById('boss-screen'),
 
   totalCoinsCount: document.getElementById('total-coins-count'),
   totalStarsCount: document.getElementById('total-stars-count'),
+  openProfileBtn: document.getElementById('open-profile-btn'),
+  activeProfileAvatar: document.getElementById('active-profile-avatar'),
+  activeProfileName: document.getElementById('active-profile-name'),
+  homeStreakCount: document.getElementById('home-streak-count'),
   homeMascot: document.getElementById('home-mascot'),
   openShopBtn: document.getElementById('open-shop-btn'),
+  openLeaderboardBtn: document.getElementById('open-leaderboard-btn'),
   openParentBtn: document.getElementById('open-parent-btn'),
+  openBossBtn: document.getElementById('open-boss-btn'),
   openDuelBtn: document.getElementById('open-duel-btn'),
+  dailyQuestTitle: document.getElementById('daily-quest-title'),
+  dailyQuestFill: document.getElementById('daily-quest-fill'),
+  dailyQuestProgress: document.getElementById('daily-quest-progress'),
+  dailyQuestClaimBtn: document.getElementById('daily-quest-claim-btn'),
   heroQuickPlayBtn: document.getElementById('hero-quick-play-btn'),
   heroQuickPlaySub: document.getElementById('hero-quick-play-sub'),
   homeMusicBtn: document.getElementById('home-music-btn'),
@@ -118,13 +138,18 @@ const DOM = {
   victoryCoinsBadge: document.getElementById('victory-coins-badge'),
   victorySummary: document.getElementById('victory-summary'),
   victoryNextBtn: document.getElementById('victory-next-btn'),
+  victoryCertBtn: document.getElementById('victory-cert-btn'),
+  victoryBossBtn: document.getElementById('victory-boss-btn'),
   victoryReplayBtn: document.getElementById('victory-replay-btn'),
   victoryShopBtn: document.getElementById('victory-shop-btn'),
   victoryHomeBtn: document.getElementById('victory-home-btn'),
 
   shopModal: document.getElementById('shop-modal'),
   flashcardsModal: document.getElementById('flashcards-modal'),
-  parentModal: document.getElementById('parent-modal')
+  parentModal: document.getElementById('parent-modal'),
+  profileModal: document.getElementById('profile-modal'),
+  certModal: document.getElementById('cert-modal'),
+  leaderboardModal: document.getElementById('leaderboard-modal')
 };
 
 const state = {
@@ -140,6 +165,7 @@ const state = {
   streak: 0,
   timerSeconds: 20,
   chestOpened: false,
+  lastVictoryStars: 3,
   activeFlashcard: null,
   demoCardIndex: -1
 };
@@ -186,6 +212,32 @@ const parentModal = createParentModal(DOM.parentModal, {
     renderHome();
   },
   onOpenPrintCards: () => flashcardsModal.open()
+});
+
+const profileModal = createProfileModal(DOM.profileModal, {
+  onChange: () => {
+    syncMascotHats();
+    syncHeaderStats();
+    renderHome();
+  }
+});
+
+const certificateModal = createCertificateModal(DOM.certModal, {
+  onProfileUpdated: () => {
+    renderHome();
+  }
+});
+
+const leaderboardModal = createLeaderboardModal(DOM.leaderboardModal);
+
+const bossBattle = createBossBattle(DOM.bossScreen, {
+  onExit: () => goHome(),
+  onOpenCertificate: (meta) => certificateModal.open(meta),
+  onStatsChanged: () => {
+    syncHeaderStats();
+    const meta = getWeeklyLeaderboardMeta();
+    syncWeeklyScore({ weekKey: meta.weekKey, player: meta.activePlayer });
+  }
 });
 
 const duelArena = createDuelArena(DOM.duelScreen, {
@@ -252,12 +304,27 @@ function syncHeaderStats() {
   DOM.totalCoinsCount.textContent = String(getCoins());
 }
 
+function openBossBattle() {
+  unlockAudio();
+  playClick();
+  if (getState().settings.musicOn && !isMuted()) startBgm();
+  stopEngineAndTimers();
+  state.screen = 'boss';
+  showScreen('boss');
+  const grade = getActiveGrade();
+  bossBattle.open({
+    gradeId: grade.id,
+    gradeLabelAr: grade.shortTitleAr || grade.titleAr
+  });
+}
+
 function showScreen(screenName) {
   DOM.homeScreen.classList.toggle('active', screenName === 'home');
   DOM.hudScreen.classList.toggle('active', screenName === 'hud');
   DOM.flashcardScreen.classList.toggle('active', screenName === 'flashcards');
   DOM.victoryScreen.classList.toggle('active', screenName === 'victory');
   DOM.duelScreen.classList.toggle('active', screenName === 'duel');
+  DOM.bossScreen?.classList.toggle('active', screenName === 'boss');
 }
 
 function syncAudioButtons() {
@@ -319,9 +386,35 @@ function getRecommendedStage(grade) {
 function renderHome() {
   const grade = getActiveGrade();
   const recommended = getRecommendedStage(grade);
+  const profile = getActiveProfile();
+  const dailyStatus = getDailyQuestStatus();
   syncHeaderStats();
   syncMascotHats();
-  homeMascot.setMood('happy', 'أهلًا يا بطل! اختار صفك واضغط ابدأ');
+  if (DOM.activeProfileAvatar) DOM.activeProfileAvatar.src = profile.avatarSrc;
+  if (DOM.activeProfileName) DOM.activeProfileName.textContent = profile.name;
+  if (DOM.homeStreakCount) DOM.homeStreakCount.textContent = String(dailyStatus.streakDays);
+
+  if (DOM.dailyQuestTitle) DOM.dailyQuestTitle.textContent = dailyStatus.quest.titleAr;
+  const qPct = Math.min(100, Math.round((dailyStatus.quest.progress / Math.max(1, dailyStatus.quest.target)) * 100));
+  if (DOM.dailyQuestFill) DOM.dailyQuestFill.style.width = `${qPct}%`;
+  if (DOM.dailyQuestProgress) DOM.dailyQuestProgress.textContent = `${dailyStatus.quest.progress} / ${dailyStatus.quest.target}`;
+  if (DOM.dailyQuestClaimBtn) {
+    if (dailyStatus.quest.claimed) {
+      DOM.dailyQuestClaimBtn.disabled = true;
+      DOM.dailyQuestClaimBtn.className = 'daily-claim-btn claimed';
+      DOM.dailyQuestClaimBtn.textContent = 'تم الاستلام ✅';
+    } else if (dailyStatus.quest.completed) {
+      DOM.dailyQuestClaimBtn.disabled = false;
+      DOM.dailyQuestClaimBtn.className = 'daily-claim-btn ready';
+      DOM.dailyQuestClaimBtn.innerHTML = `استلم <bdi dir="ltr">+${dailyStatus.quest.reward} 🪙</bdi>`;
+    } else {
+      DOM.dailyQuestClaimBtn.disabled = true;
+      DOM.dailyQuestClaimBtn.className = 'daily-claim-btn';
+      DOM.dailyQuestClaimBtn.innerHTML = `<bdi dir="ltr">+${dailyStatus.quest.reward} 🪙</bdi>`;
+    }
+  }
+
+  homeMascot.setMood('happy', `أهلًا يا ${profile.name}! اختار صفك واضغط ابدأ`);
   DOM.activeGradeTitle.textContent = `أو اختار مرحلة من ${grade.shortTitleAr || grade.titleAr}`;
   if (DOM.heroQuickPlaySub && recommended) {
     DOM.heroQuickPlaySub.textContent = `هتبدأ بـ: ${recommended.titleAr}`;
@@ -720,7 +813,10 @@ function openVictoryScreen() {
   if (sceneManager) sceneManager.clearTargets();
 
   const stars = state.mistakes <= 1 ? 3 : state.mistakes <= 3 ? 2 : 1;
+  state.lastVictoryStars = stars;
   const { winBonus } = recordStageCompletion(state.activeStage.id, stars);
+  const lbMeta = getWeeklyLeaderboardMeta();
+  syncWeeklyScore({ weekKey: lbMeta.weekKey, player: lbMeta.activePlayer });
 
   state.chestOpened = false;
   if (DOM.victoryChestImg) DOM.victoryChestImg.src = './assets/img/treasure-closed.png';
@@ -836,6 +932,7 @@ async function openFlashcardScanner() {
 function goHome() {
   unlockAudio();
   playClick();
+  bossBattle.close();
   state.screen = 'home';
   state.activeStage = null;
   state.demoCardIndex = -1;
@@ -849,6 +946,12 @@ DOM.openShopBtn.addEventListener('click', () => {
   unlockAudio();
   playClick();
   shopModal.open();
+});
+
+DOM.openLeaderboardBtn?.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  leaderboardModal.open();
 });
 
 DOM.openParentBtn.addEventListener('click', () => {
@@ -1051,6 +1154,32 @@ DOM.victoryShopBtn.addEventListener('click', () => {
 });
 
 DOM.openDuelBtn?.addEventListener('click', () => openDuelScreen());
+DOM.openBossBtn?.addEventListener('click', openBossBattle);
+DOM.victoryBossBtn?.addEventListener('click', openBossBattle);
+DOM.victoryCertBtn?.addEventListener('click', () => {
+  playClick();
+  certificateModal.open({
+    stageTitleAr: state.activeStage?.titleAr || 'مغامرة الكاميرا الذكية',
+    stars: state.lastVictoryStars || 3,
+    isBoss: false
+  });
+});
+
+DOM.openProfileBtn?.addEventListener('click', () => {
+  unlockAudio();
+  playClick();
+  profileModal.open();
+});
+
+DOM.dailyQuestClaimBtn?.addEventListener('click', () => {
+  unlockAudio();
+  const res = claimDailyQuestReward();
+  if (res.ok) {
+    playCoin();
+    speakArabic('برافو! فتحت صندوق الكنز وكسبت عملات دهبية!');
+    renderHome();
+  }
+});
 
 DOM.heroQuickPlayBtn?.addEventListener('click', () => {
   const rec = getRecommendedStage(getActiveGrade());

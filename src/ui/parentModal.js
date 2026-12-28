@@ -1,4 +1,4 @@
-import { getState, getTotalStars, SUBJECT_LABELS_AR, updateSettings, resetAllProgress } from '../state/store.js';
+import { getState, getActiveProfile, getTotalStars, SUBJECT_LABELS_AR, updateSettings, resetAllProgress } from '../state/store.js';
 import { playClick, playWrong, playCoin } from '../audio/sfx.js';
 
 export function createParentModal(modalEl, { onSettingsChange, onReset, onOpenPrintCards } = {}) {
@@ -94,7 +94,7 @@ export function createParentModal(modalEl, { onSettingsChange, onReset, onOpenPr
         <div class="modal-header">
           <div class="modal-title-row">
             <span class="modal-icon">👨‍👩‍👧</span>
-            <h2>تقرير ولي الأمر</h2>
+            <h2>تقرير البطل: ${getActiveProfile().name}</h2>
           </div>
           <button class="modal-close-btn" type="button" data-close="true" aria-label="إغلاق">✖️</button>
         </div>

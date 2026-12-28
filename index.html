@@ -43,6 +43,7 @@
 
       <!-- HOME SCREEN -->
       <section id="home-screen" class="screen active">
+        <img src="./assets/img/bg-demo.jpg" class="home-world-bg" alt="" aria-hidden="true" />
         <!-- 1. Slim Compact Header -->
         <header class="home-header">
           <div class="brand-badge">
@@ -73,6 +74,17 @@
 
         <!-- 2. Hero First-Time Start Card (Main Above-the-Fold Focus) -->
         <div class="hero-start-card">
+          <div class="hero-profile-row">
+            <button id="open-profile-btn" class="profile-chip-btn" type="button" aria-label="تغيير أو إضافة طفل">
+              <img id="active-profile-avatar" src="./assets/img/mascot-happy.png" alt="" />
+              <span id="active-profile-name">بطل</span>
+              <span class="profile-chip-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="home-streak-pill" class="streak-pill" aria-label="سلسلة الأيام">
+              🔥 <span id="home-streak-count" dir="ltr">0</span> يوم
+            </div>
+          </div>
+
           <div class="hero-top-row">
             <div id="home-mascot" class="home-mascot-box"></div>
           </div>
@@ -95,6 +107,16 @@
           </button>
         </div>
 
+        <!-- 2.5 Featured Real 3-Heart Boss Battle Banner -->
+        <button id="open-boss-btn" class="boss-home-banner" type="button">
+          <img src="./assets/img/boss-monster.png" class="boss-tile-art" alt="وحش الأرقام" />
+          <div class="boss-tile-text">
+            <strong>معركة وحش الأرقام</strong>
+            <span>اضربه بالإجابات الصح وافتح الكنز!</span>
+          </div>
+          <span class="boss-hp-chip" dir="ltr">3 ❤️</span>
+        </button>
+
         <!-- 3. Two Big Feature Mode Tiles -->
         <div class="home-modes-row">
           <button id="open-duel-btn" class="mode-tile tile-duel" type="button">
@@ -114,15 +136,34 @@
           </button>
         </div>
 
-        <!-- 4. Shop & Print Cards Bar -->
+        <!-- 3.5 Daily Quest Card -->
+        <section id="daily-quest-card" class="daily-quest-card" aria-label="مهمة اليوم">
+          <div class="daily-quest-info">
+            <span class="daily-quest-badge">🎯 مهمة اليوم</span>
+            <strong id="daily-quest-title">جاوب 5 أسئلة صح اليوم</strong>
+            <div class="daily-progress-row">
+              <div class="daily-progress-bg"><div id="daily-quest-fill" class="daily-progress-fill" style="width: 0%"></div></div>
+              <span id="daily-quest-progress" dir="ltr">0 / 5</span>
+            </div>
+          </div>
+          <button id="daily-quest-claim-btn" class="daily-claim-btn" type="button" disabled>
+            <bdi dir="ltr">+10 🪙</bdi>
+          </button>
+        </section>
+
+        <!-- 4. Shop, Leaderboard & Print Cards Bar -->
         <div class="home-utility-bar">
           <button id="open-shop-btn" class="util-btn qb-gold" type="button">
             <span data-ico="shop" aria-hidden="true"></span>
             <span>متجر النجوم</span>
           </button>
+          <button id="open-leaderboard-btn" class="util-btn qb-coral" type="button">
+            <span aria-hidden="true">🏆</span>
+            <span>أبطال الأسبوع</span>
+          </button>
           <button id="open-print-cards-btn" class="util-btn qb-teal" type="button">
             <span data-ico="printer" aria-hidden="true"></span>
-            <span>طباعة الكروت (A4)</span>
+            <span>طباعة الكروت</span>
           </button>
         </div>
 
@@ -347,7 +388,13 @@
             <button id="victory-next-btn" class="chunky-btn btn-mint" type="button">
               المرحلة التالية ➡️
             </button>
-            <button id="victory-replay-btn" class="chunky-btn btn-yellow" type="button">
+            <button id="victory-cert-btn" class="chunky-btn btn-yellow" type="button">
+              🏅 شهادة البطل
+            </button>
+            <button id="victory-boss-btn" class="chunky-btn btn-coral" type="button">
+              ⚔️ تحدّى وحش الأرقام!
+            </button>
+            <button id="victory-replay-btn" class="chunky-btn btn-teal" type="button">
               العب تاني 🔄
             </button>
             <button id="victory-shop-btn" class="chunky-btn btn-teal" type="button">
@@ -386,10 +433,16 @@
       <!-- 2-PLAYER DUEL ARENA SCREEN -->
       <section id="duel-screen" class="screen" aria-live="polite"></section>
 
+      <!-- REAL 3-HEART BOSS BATTLE SCREEN -->
+      <section id="boss-screen" class="screen" aria-live="polite"></section>
+
       <!-- MODALS -->
       <div id="shop-modal" class="modal-backdrop hidden"></div>
       <div id="flashcards-modal" class="modal-backdrop hidden"></div>
       <div id="parent-modal" class="modal-backdrop hidden"></div>
+      <div id="profile-modal" class="modal-backdrop hidden"></div>
+      <div id="cert-modal" class="modal-backdrop hidden"></div>
+      <div id="leaderboard-modal" class="modal-backdrop hidden"></div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

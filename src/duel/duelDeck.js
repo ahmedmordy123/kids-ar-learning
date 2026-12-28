@@ -41,6 +41,7 @@ export function buildDuelDeck({ gradeId = 'grade-1', topic = 'mixed', count = 10
         visual: q.visual || '',
         promptAr: q.promptAr,
         spokenAr: q.spokenAr,
+        visualHint: q.visualHint || '',
         options: q.options.map((o, idx) => ({
           id: `${q.id}-d-${idx}`,
           label: String(o.label),
