@@ -1,4 +1,4 @@
-# Rebuild and deploy dist/ to Google Firebase Hosting (https://amr-malika.web.app)
+# Rebuild and deploy RTDB rules + game (amr-malika.web.app) + separate admin panel (am-ctrl-8492.web.app)
 $ErrorActionPreference = "Stop"
 $ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
@@ -9,6 +9,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 npm run build
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-firebase deploy --only hosting --project amr-malika
+firebase deploy --only database,hosting:game,hosting:admin --project amr-malika
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Host "Deployed! Live URL: https://amr-malika.web.app" -ForegroundColor Green
+Write-Host "Game Live:  https://amr-malika.web.app" -ForegroundColor Green
+Write-Host "Admin Live: https://am-ctrl-8492.web.app" -ForegroundColor Yellow

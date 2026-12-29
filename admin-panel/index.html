@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>لوحة التحكم الخاصة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --ink: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #2563eb;
+        --teal: #0d9488;
+        --gold: #f59e0b;
+        --coral: #ea580c;
+        --green: #16a34a;
+        --red: #dc2626;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Baloo Bhaijaan 2', 'Segoe UI', Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      .hidden { display: none !important; }
+
+      /* Gate */
+      #gate {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      }
+      .gate-card {
+        width: min(94vw, 400px);
+        background: var(--card);
+        border-radius: 24px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .gate-icon { font-size: 3rem; margin-bottom: 6px; }
+      .gate-card h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
+      .gate-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+      .gate-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 2px solid #cbd5e1;
+        font-size: 1.1rem;
+        font-family: inherit;
+        text-align: center;
+        margin-bottom: 12px;
+      }
+      .gate-input:focus { outline: none; border-color: var(--primary); }
+      .btn {
+        font-family: inherit;
+        font-weight: 800;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        padding: 10px 16px;
+        font-size: 0.95rem;
+      }
+      .btn-primary { width: 100%; background: var(--primary); color: #fff; font-size: 1.05rem; padding: 12px; }
+      .btn-soft { background: #e2e8f0; color: var(--ink); }
+      .btn-soft.active { background: var(--primary); color: #fff; }
+      .btn-danger { background: #fee2e2; color: var(--red); }
+      .gate-err { color: var(--red); font-weight: 700; font-size: 0.9rem; margin-bottom: 10px; }
+
+      /* Dashboard */
+      #dashboard { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+      .topbar-title h1 { font-size: 1.3rem; font-weight: 800; }
+      .topbar-title span { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+      .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .kpi-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px 16px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      }
+      .kpi-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .kpi-val { font-size: 1.75rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
+      .kpi-sub { font-size: 0.78rem; font-weight: 700; color: var(--teal); margin-top: 2px; }
+
+      .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        margin-bottom: 14px;
+      }
+      .panel h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .bar-row { margin-bottom: 9px; }
+      .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 3px; }
+      .bar-bg { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #0d9488); }
+      .empty-note { color: var(--muted); font-size: 0.88rem; font-weight: 600; padding: 10px 0; text-align: center; }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.88rem; }
+      th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+      th { background: #f8fafc; color: var(--muted); font-weight: 800; font-size: 0.8rem; }
+      .chip {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 4px;
+        margin-bottom: 2px;
+      }
+      .chip-src { background: #fef3c7; color: #92400e; }
+      .chip-dev { background: #dcfce7; color: #166534; }
+      .live-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+        margin-left: 6px;
+        animation: blink 1.6s ease-in-out infinite;
+      }
+      .lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+      .lb-chip-card {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @media (max-width: 600px) {
+        .topbar { flex-direction: column; align-items: stretch; }
+        .topbar-actions { justify-content: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PASSCODE GATE -->
+    <section id="gate">
+      <div class="gate-card">
+        <div class="gate-icon">🔒</div>
+        <h1>لوحة التحكم الخاصة</h1>
+        <p>أدخل كلمة المرور لعرض إحصائيات لعبة مغامرة الكاميرا الذكية</p>
+        <form id="gate-form">
+          <input
+            id="pass-input"
+            class="gate-input"
+            type="password"
+            placeholder="كلمة المرور"
+            autocomplete="current-password"
+            required
+          />
+          <div id="gate-err" class="gate-err hidden">كلمة المرور غير صحيحة — حاول تاني</div>
+          <button class="btn btn-primary" type="submit">دخول</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- LIVE DASHBOARD -->
+    <main id="dashboard" class="hidden">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1><span class="live-dot"></span>لوحة تحكم مغامرة الكاميرا الذكية</h1>
+          <span id="last-updated">جاري تحميل البيانات...</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-soft active" data-range="today">اليوم</button>
+          <button class="btn btn-soft" data-range="7d">آخر 7 أيام</button>
+          <button class="btn btn-soft" data-range="all">الكل</button>
+          <button class="btn btn-soft" id="refresh-btn">🔄 تحديث</button>
+          <button class="btn btn-soft active" id="auto-btn" title="تحديث تلقائي كل 15 ثانية">تلقائي: شغال</button>
+          <button class="btn btn-danger" id="logout-btn">خروج</button>
+        </div>
+      </header>
+
+      <section class="kpi-grid" id="kpi-grid"></section>
+
+      <section class="insights-grid">
+        <div class="panel">
+          <h2>🎮 أكتر المراحل لعبًا</h2>
+          <div id="stages-bars"></div>
+        </div>
+        <div class="panel">
+          <h2>📣 مصادر الزيارات</h2>
+          <div id="sources-bars"></div>
+        </div>
+        <div class="panel">
+          <h2>📱 الأجهزة ووضع اللعب</h2>
+          <div id="devices-bars"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>🏆 أبطال الأسبوع (أونلاين الآن)</span>
+          <span id="week-label" style="font-size:0.82rem;color:var(--muted);font-weight:700"></span>
+        </h2>
+        <div id="lb-live-grid" class="lb-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>🕒 سجل الجلسات المباشر</span>
+          <span id="sessions-count" style="font-size:0.82rem;color:var(--muted);font-weight:700"></span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اللاعب</th>
+                <th>وقت الدخول</th>
+                <th>مدة اللعب</th>
+                <th>المراحل اللي لعبها</th>
+                <th>الإجابات والدقة</th>
+                <th>المصدر</th>
+                <th>الجهاز / الوضع</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const DB_URL = 'https://amr-malika-default-rtdb.europe-west1.firebasedatabase.app';
+      const PASS_HASH = '02fea25a18f23329ce30409f7f67b805690eca92b57373db4cbfa683d0015a7b';
+      const SESSION_KEY = 'am_admin_unlocked_v1';
+
+      let currentRange = 'today';
+      let autoRefresh = true;
+      let refreshTimer = null;
+      let allSessions = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function getLocalDateKey(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getLocalWeekKey() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        const daysSinceSat = (d.getDay() + 1) % 7;
+        d.setDate(d.getDate() - daysSinceSat);
+        const y = d.getFullYear();
+        const jan1 = new Date(y, 0, 1);
+        const weekNum = Math.floor((d - jan1) / (7 * 86400000)) + 1;
+        return `${y}-W${String(Math.max(1, weekNum)).padStart(2, '0')}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtDuration(sec) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        if (s < 60) return `${s}ث`;
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return r > 0 ? `${m}د ${r}ث` : `${m}د`;
+      }
+
+      function fmtTimeAgo(ts) {
+        if (!ts) return '—';
+        const diff = Math.max(0, Math.round((Date.now() - ts) / 1000));
+        const clock = new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        if (diff < 60) return `الآن (${clock})`;
+        if (diff < 3600) return `منذ ${Math.floor(diff / 60)} د (${clock})`;
+        if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} س (${clock})`;
+        return `${new Date(ts).toLocaleDateString('ar-EG')} ${clock}`;
+      }
+
+      function renderBars(el, map, color) {
+        const items = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        if (!items.length) {
+          el.innerHTML = '<div class="empty-note">لا توجد بيانات في الفترة المحددة بعد</div>';
+          return;
+        }
+        const max = items[0][1] || 1;
+        el.innerHTML = items.slice(0, 8).map(([label, val]) => `
+          <div class="bar-row">
+            <div class="bar-head"><span>${esc(label)}</span><span dir="ltr">${val}</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(4, Math.round((val / max) * 100))}%;${color ? `background:${color}` : ''}"></div></div>
+          </div>
+        `).join('');
+      }
+
+      function filterSessions() {
+        const today = getLocalDateKey(0);
+        const cutoff7d = Date.now() - 7 * 86400000;
+        if (currentRange === 'today') return allSessions.filter((s) => s.dateKey === today || s.startedAt >= new Date(today).getTime());
+        if (currentRange === '7d') return allSessions.filter((s) => (s.startedAt || 0) >= cutoff7d);
+        return allSessions;
+      }
+
+      function renderDashboard() {
+        const list = filterSessions();
+        const today = getLocalDateKey(0);
+        const todayCount = allSessions.filter((s) => s.dateKey === today || s.startedAt >= new Date(today).getTime()).length;
+        const totalDurSec = list.reduce((sum, s) => sum + (Number(s.durationSec) || 0), 0);
+        const avgDurSec = list.length ? totalDurSec / list.length : 0;
+        const totalAnswered = list.reduce((sum, s) => sum + (Number(s.answered) || 0), 0);
+        const totalCorrect = list.reduce((sum, s) => sum + (Number(s.correct) || 0), 0);
+        const acc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+        const totalBoss = list.reduce((sum, s) => sum + (Number(s.bossWins) || 0), 0);
+        const totalDuels = list.reduce((sum, s) => sum + (Number(s.duels) || 0), 0);
+        const totalCerts = list.reduce((sum, s) => sum + (Number(s.certs) || 0), 0);
+
+        $('kpi-grid').innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">إجمالي الزيارات (المحددة)</div><div class="kpi-val" dir="ltr">${list.length}</div><div class="kpi-sub">الكل: ${allSessions.length}</div></div>
+          <div class="kpi-card"><div class="kpi-label">زيارات اليوم</div><div class="kpi-val" dir="ltr">${todayCount}</div><div class="kpi-sub">${today}</div></div>
+          <div class="kpi-card"><div class="kpi-label">متوسط وقت اللعب</div><div class="kpi-val" dir="ltr">${fmtDuration(avgDurSec)}</div><div class="kpi-sub">لكل جلسة</div></div>
+          <div class="kpi-card"><div class="kpi-label">إجمالي وقت اللعب</div><div class="kpi-val" dir="ltr">${Math.round(totalDurSec / 60)} د</div><div class="kpi-sub">${totalDurSec} ثانية</div></div>
+          <div class="kpi-card"><div class="kpi-label">الأسئلة والدقة</div><div class="kpi-val" dir="ltr">${totalAnswered}</div><div class="kpi-sub">نسبة الصح: ${acc}%</div></div>
+          <div class="kpi-card"><div class="kpi-label">وحش / تحدي / شهادة</div><div class="kpi-val" dir="ltr">${totalBoss} / ${totalDuels} / ${totalCerts}</div><div class="kpi-sub">تفاعل متقدم</div></div>
+        `;
+
+        const stagesMap = {};
+        const sourcesMap = {};
+        const devicesMap = {};
+        list.forEach((s) => {
+          if (s.stagesPlayed && typeof s.stagesPlayed === 'object') {
+            Object.entries(s.stagesPlayed).forEach(([k, v]) => {
+              stagesMap[k] = (stagesMap[k] || 0) + (Number(v) || 0);
+            });
+          }
+          if (Number(s.bossWins) > 0) stagesMap['وحش الأرقام (فوز)'] = (stagesMap['وحش الأرقام (فوز)'] || 0) + Number(s.bossWins);
+          if (Number(s.duels) > 0) stagesMap['ساحة التحدي (2 لاعب)'] = (stagesMap['ساحة التحدي (2 لاعب)'] || 0) + Number(s.duels);
+          if (Number(s.flashcards) > 0) stagesMap['الكروت السحرية'] = (stagesMap['الكروت السحرية'] || 0) + Number(s.flashcards);
+
+          const src = s.source || 'مباشر / إعلان';
+          sourcesMap[src] = (sourcesMap[src] || 0) + 1;
+
+          const dev = `${s.device || 'غير معروف'} (${s.cameraMode || 'AR'})`;
+          devicesMap[dev] = (devicesMap[dev] || 0) + 1;
+        });
+
+        renderBars($('stages-bars'), stagesMap, 'linear-gradient(90deg,#f59e0b,#ea580c)');
+        renderBars($('sources-bars'), sourcesMap, 'linear-gradient(90deg,#2563eb,#38bdf8)');
+        renderBars($('devices-bars'), devicesMap, 'linear-gradient(90deg,#16a34a,#0d9488)');
+
+        $('sessions-count').textContent = `${list.length} جلسة`;
+        const tbody = $('sessions-tbody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-note">لا توجد جلسات مسجلة في هذه الفترة بعد</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.slice(0, 120).map((s) => {
+          const stages = s.stagesPlayed ? Object.entries(s.stagesPlayed).map(([k, v]) => `<span class="chip">${esc(k)} ×${v}</span>`).join('') : '';
+          const extras = [
+            s.bossWins ? `<span class="chip" style="background:#fee2e2;color:#b91c1c">وحش ×${s.bossWins}</span>` : '',
+            s.duels ? `<span class="chip" style="background:#ffedd5;color:#c2410c">تحدي ×${s.duels}</span>` : '',
+            s.certs ? `<span class="chip" style="background:#fef3c7;color:#92400e">شهادة ×${s.certs}</span>` : ''
+          ].join('');
+          const ans = Number(s.answered) || 0;
+          const cor = Number(s.correct) || 0;
+          const pAcc = ans > 0 ? `${Math.round((cor / ans) * 100)}%` : '—';
+          return `
+            <tr>
+              <td><strong>${esc(s.playerName || 'بطل')}</strong></td>
+              <td>${esc(fmtTimeAgo(s.startedAt))}</td>
+              <td dir="ltr"><strong>${fmtDuration(s.durationSec)}</strong></td>
+              <td>${stages || extras ? stages + extras : `<span style="color:var(--muted)">${esc(s.lastActivity || 'الرئيسية')}</span>`}</td>
+              <td dir="ltr">${ans} (${pAcc})</td>
+              <td><span class="chip chip-src">${esc(s.source || 'مباشر')}</span></td>
+              <td><span class="chip chip-dev">${esc(s.device || '—')} · ${esc(s.cameraMode || '—')}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function loadLiveData() {
+        try {
+          const wk = getLocalWeekKey();
+          $('week-label').textContent = wk;
+          const [sessRes, lbRes] = await Promise.all([
+            fetch(`${DB_URL}/telemetry/sessions.json`),
+            fetch(`${DB_URL}/leaderboard/${encodeURIComponent(wk)}.json`)
+          ]);
+          const sessJson = sessRes.ok ? await sessRes.json() : null;
+          allSessions = sessJson && typeof sessJson === 'object'
+            ? Object.entries(sessJson).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))
+            : [];
+          renderDashboard();
+
+          const lbJson = lbRes.ok ? await lbRes.json() : null;
+          const lbArr = lbJson && typeof lbJson === 'object'
+            ? Object.values(lbJson).sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 12)
+            : [];
+          $('lb-live-grid').innerHTML = lbArr.length
+            ? lbArr.map((p, i) => `
+              <div class="lb-chip-card">
+                <div><strong>#${i + 1} ${esc(p.name || 'بطل')}</strong><div style="font-size:0.75rem;color:var(--muted)">⭐ ${Number(p.totalStars) || 0}</div></div>
+                <strong style="color:var(--green)" dir="ltr">${Number(p.points) || 0} pts</strong>
+              </div>
+            `).join('')
+            : '<div class="empty-note">لا يوجد لاعبين في ترتيب الأسبوع أونلاين بعد</div>';
+
+          $('last-updated').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`;
+        } catch {
+          $('last-updated').textContent = 'تعذر الاتصال بقاعدة البيانات — اضغط تحديث';
+        }
+      }
+
+      function startAuto() {
+        clearInterval(refreshTimer);
+        if (autoRefresh) {
+          refreshTimer = setInterval(loadLiveData, 15000);
+        }
+      }
+
+      function unlock() {
+        $('gate').classList.add('hidden');
+        $('dashboard').classList.remove('hidden');
+        loadLiveData();
+        startAuto();
+      }
+
+      $('gate-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const val = $('pass-input').value;
+        const hash = await sha256Hex(val);
+        if (hash === PASS_HASH) {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          $('gate-err').classList.add('hidden');
+          unlock();
+        } else {
+          $('gate-err').classList.remove('hidden');
+        }
+      });
+
+      document.querySelectorAll('[data-range]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentRange = btn.dataset.range;
+          document.querySelectorAll('[data-range]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderDashboard();
+        });
+      });
+
+      $('refresh-btn').addEventListener('click', loadLiveData);
+      $('auto-btn').addEventListener('click', () => {
+        autoRefresh = !autoRefresh;
+        $('auto-btn').classList.toggle('active', autoRefresh);
+        $('auto-btn').textContent = autoRefresh ? 'تلقائي: شغال' : 'تلقائي: متوقف';
+        startAuto();
+      });
+      $('logout-btn').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        clearInterval(refreshTimer);
+        $('dashboard').classList.add('hidden');
+        $('gate').classList.remove('hidden');
+        $('pass-input').value = '';
+      });
+
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        unlock();
+      }
+    </script>
+  </body>
+</html>

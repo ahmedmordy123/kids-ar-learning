@@ -15,6 +15,14 @@ import {
 } from './state/store.js';
 import { syncWeeklyScore } from './state/cloudLeaderboard.js';
 import {
+  initTelemetry,
+  trackPlayerMeta,
+  trackStagePlay,
+  trackAnswer,
+  trackSpecialEvent,
+  stopTelemetry
+} from './state/telemetry.js';
+import {
   unlockAudio,
   playClick,
   playBlaster,
@@ -216,6 +224,8 @@ const parentModal = createParentModal(DOM.parentModal, {
 
 const profileModal = createProfileModal(DOM.profileModal, {
   onChange: () => {
+    const prof = getActiveProfile();
+    trackPlayerMeta({ playerName: prof.name });
     syncMascotHats();
     syncHeaderStats();
     renderHome();
@@ -277,6 +287,7 @@ const duelArena = createDuelArena(DOM.duelScreen, {
 function openDuelScreen({ joinCode = '' } = {}) {
   unlockAudio();
   playClick();
+  trackSpecialEvent('duel_start');
   stopEngineAndTimers();
   state.screen = 'duel';
   showScreen('duel');
@@ -738,6 +749,7 @@ function handleTargetHit(target) {
       isCorrect: true,
       streak: state.streak
     });
+    trackAnswer(true);
     syncComboBadge();
     DOM.hudProgressText.textContent = `${state.score} / ${state.questions.length}`;
 
@@ -782,6 +794,7 @@ function handleTargetHit(target) {
       isCorrect: false,
       streak: 0
     });
+    trackAnswer(false);
     syncComboBadge();
 
     playBlaster();
@@ -856,6 +869,7 @@ function startStage(stage) {
   const gyroPromise = orientationController.requestGyroPermission();
 
   state.activeStage = stage;
+  trackStagePlay(stage.titleAr);
   state.questions = pickStageQuestions(stage, stage.questionsPerRound ?? 5);
   state.questionIndex = 0;
   state.score = 0;
@@ -880,6 +894,7 @@ function startStage(stage) {
 // ===== MAGIC FLASHCARDS AR MODE =====
 function showFlashcardInfo(card) {
   state.activeFlashcard = card;
+  trackSpecialEvent('flashcard');
   DOM.fcCardEmoji.innerHTML = card.image
     ? `<img class="fc-card-art" src="${card.image}" alt="${card.nameAr}" />`
     : card.emoji;
@@ -971,6 +986,7 @@ DOM.modeArBtn.addEventListener('click', () => {
   unlockAudio();
   playClick();
   state.useCameraMode = true;
+  trackPlayerMeta({ useCameraMode: true });
   syncModeButtons();
 });
 
@@ -978,6 +994,7 @@ DOM.modeDemoBtn.addEventListener('click', () => {
   unlockAudio();
   playClick();
   state.useCameraMode = false;
+  trackPlayerMeta({ useCameraMode: false });
   syncModeButtons();
 });
 
@@ -1175,6 +1192,7 @@ DOM.dailyQuestClaimBtn?.addEventListener('click', () => {
   unlockAudio();
   const res = claimDailyQuestReward();
   if (res.ok) {
+    trackSpecialEvent('quest_claim');
     playCoin();
     speakArabic('برافو! فتحت صندوق الكنز وكسبت عملات دهبية!');
     renderHome();
@@ -1222,6 +1240,7 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('beforeunload', () => {
+  stopTelemetry();
   duelArena.close();
   stopEngineAndTimers();
   stopBgm();
@@ -1239,6 +1258,11 @@ setBgmEnabled(Boolean(savedSettings.musicOn));
 syncAudioButtons();
 syncModeButtons();
 renderHome();
+initTelemetry({
+  playerName: getActiveProfile().name,
+  gradeId: state.selectedGradeId,
+  useCameraMode: state.useCameraMode
+});
 
 const urlDuelCode = new URLSearchParams(window.location.search).get('duel');
 if (urlDuelCode && /^\d{4}$/.test(urlDuelCode)) {

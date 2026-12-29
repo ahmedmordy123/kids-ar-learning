@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "amr-malika"
+  },
+  "targets": {
+    "amr-malika": {
+      "hosting": {
+        "game": [
+          "amr-malika"
+        ],
+        "admin": [
+          "am-ctrl-8492"
+        ]
+      }
+    }
   }
 }

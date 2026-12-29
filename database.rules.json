@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "leaderboard": {
+      "$weekKey": {
+        ".read": true,
+        "$playerId": {
+          ".write": "newData.hasChildren(['name', 'avatar', 'points']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('points').isNumber() && newData.child('points').val() >= 0 && newData.child('points').val() <= 100000"
+        }
+      }
+    },
+    "telemetry": {
+      "sessions": {
+        ".read": true,
+        "$sid": {
+          ".write": "newData.hasChildren(['startedAt', 'lastSeenAt', 'durationSec', 'playerName']) && newData.child('playerName').isString() && newData.child('playerName').val().length <= 24 && newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 43200"
+        }
+      }
+    }
+  }
+}

@@ -17,6 +17,7 @@ import {
   getRandomRetryAr
 } from '../audio/voice.js';
 import { awardAnswer, recordBossVictory, addCoins } from '../state/store.js';
+import { trackAnswer, trackSpecialEvent } from '../state/telemetry.js';
 import { iconSvg } from '../ui/icons.js';
 
 const MAX_HP = 3;
@@ -182,6 +183,7 @@ export function createBossBattle(screenEl, { onExit, onOpenCertificate, onStatsC
           locked = true;
           btn.classList.add('is-right');
           awardAnswer({ subject: q.subject || 'math', isCorrect: true, streak: 2 });
+          trackAnswer(true);
           onStatsChanged?.();
 
           fireBeamFrom(btn);
@@ -202,6 +204,7 @@ export function createBossBattle(screenEl, { onExit, onOpenCertificate, onStatsC
             if (speechEl) speechEl.textContent = 'آآآخ! برافو عليك.. هزمتني! 🎉';
             bossImg?.classList.add('boss-defeated');
             const { winBonus } = recordBossVictory();
+            trackSpecialEvent('boss_win');
             onStatsChanged?.();
             speakArabic('ضربة جامدة! كسرت درع المنافس!');
             clearTimer();
@@ -223,6 +226,7 @@ export function createBossBattle(screenEl, { onExit, onOpenCertificate, onStatsC
           btn.classList.add('is-wrong');
           btn.disabled = true;
           awardAnswer({ subject: q.subject || 'math', isCorrect: false, streak: 0 });
+          trackAnswer(false);
           onStatsChanged?.();
           playWrong();
 

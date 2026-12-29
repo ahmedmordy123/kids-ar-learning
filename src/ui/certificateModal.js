@@ -5,6 +5,7 @@ import {
   getDailyQuestStatus
 } from '../state/store.js';
 import { playClick, playCoin } from '../audio/sfx.js';
+import { trackSpecialEvent } from '../state/telemetry.js';
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -294,6 +295,7 @@ export function createCertificateModal(modalEl, { onProfileUpdated } = {}) {
       if (!canvas) return;
       playCoin();
       downloadCanvas(canvas, getActiveProfile().name);
+      trackSpecialEvent('cert_export');
       showStatus('تم حفظ الشهادة على جهازك! 🎉');
     });
 
@@ -312,6 +314,7 @@ export function createCertificateModal(modalEl, { onProfileUpdated } = {}) {
               title: 'شهادة بطل مغامرة الكاميرا الذكية',
               text: `شاهدوا شهادة البطل ${childName} في لعبة مغامرة الكاميرا الذكية! 🌟`
             });
+            trackSpecialEvent('cert_export');
             showStatus('تمت مشاركة الشهادة بنجاح! 🎉');
             return;
           }
