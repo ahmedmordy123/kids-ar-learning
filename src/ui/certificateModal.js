@@ -225,7 +225,7 @@ export function createCertificateModal(modalEl, { onProfileUpdated } = {}) {
     ctx.direction = 'ltr';
     ctx.fillStyle = '#1b998b';
     ctx.font = '700 26px "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText('ahmedmordy123.github.io/kids-ar-learning', W / 2, 1232);
+    ctx.fillText('amr-malika.web.app', W / 2, 1232);
   }
 
   function downloadCanvas(canvas, childName) {
